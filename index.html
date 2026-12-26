@@ -3,156 +3,88 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d18">
 <title>ViralCut AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
-main{max-width:700px;margin:auto;padding:24px 16px}
-header{text-align:center;padding:25px 0}
-.logo{font-size:42px}
-h1{color:#8297ff;margin:10px 0}
-p{color:#aab6d0;line-height:1.6}
-.card{background:#131e32;border:1px solid #2b3b5b;border-radius:16px;padding:20px;margin:16px 0}
-button{background:#596fff;color:white;border:0;border-radius:10px;padding:15px 20px;font-size:16px;font-weight:bold;width:100%;margin-top:12px}
-button:disabled{opacity:.5}
-input{display:none}
-video{width:100%;margin-top:15px;border-radius:12px;background:#000}
-.info{font-size:14px;color:#aab6d0;overflow-wrap:anywhere}
-#details{display:none}
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
 <main>
-<header>
-<div class="logo">🎬</div>
 <h1>ViralCut AI</h1>
-<p>Turn long videos into amazing short clips</p>
-</header>
+<p>Turn long videos into short clips.</p>
 
-<section class="card">
-<h2>Select Your Video</h2>
-<p>MP4 and 4K video support</p>
-<button id="chooseBtn">Choose Video</button>
-<input id="videoFile" type="file" accept="video/mp4,video/*">
-<div id="fileInfo" class="info">No video selected</div>
+<div class="card">
+<h2>Upload Your Video</h2>
+<p>Choose an MP4 video from your device.</p>
+
+<input type="file" id="videoInput" accept="video/mp4,.mp4,.m4v">
+
 <video id="preview" controls hidden></video>
-</section>
 
-<section class="card" id="details">
-<h2>Video Information</h2>
-<p id="videoName"></p>
-<p id="videoSize"></p>
-<p id="videoDuration"></p>
-<p id="videoResolution"></p>
-<button id="continueBtn">Continue to Editor →</button>
-</section>
+<div id="videoInfo"></div>
 
-<p class="info" style="text-align:center">
-Your video stays on your device. It is not uploaded to a server by this page.
-</p>
+<button id="continueBtn" disabled>Continue to Editor</button>
+</div>
+
+<div class="card">
+<h3>Features</h3>
+<p>MP4 video support</p>
+<p>Long video workflow preparation</p>
+<p>Original resolution preservation planned</p>
+<p>Mobile-friendly interface</p>
+</div>
 </main>
 
+<script src="app.js"></script>
 <script>
-const picker=document.getElementById('videoFile');
-const chooseBtn=document.getElementById('chooseBtn');
-const preview=document.getElementById('preview');
-const fileInfo=document.getElementById('fileInfo');
-const details=document.getElementById('details');
-const continueBtn=document.getElementById('continueBtn');
+const input = document.getElementById("videoInput");
+const preview = document.getElementById("preview");
+const info = document.getElementById("videoInfo");
+const continueBtn = document.getElementById("continueBtn");
 
-let selectedFile=null;
-let previewURL=null;
+let selectedFile = null;
+let videoURL = null;
 
-function formatSize(bytes){
- return bytes>=1048576
- ?(bytes/1048576).toFixed(2)+' MB'
- :(bytes/1024).toFixed(1)+' KB';
-}
+input.addEventListener("change", async () => {
+  const file = input.files[0];
 
-chooseBtn.addEventListener('click',()=>picker.click());
+  if (!file) return;
 
-picker.addEventListener('change',()=>{
- const file=picker.files?.[0];
- if(!file)return;
+  if (!["video/mp4", "video/x-m4v"].includes(file.type) &&
+      !/\.(mp4|m4v)$/i.test(file.name)) {
+    alert("Please select an MP4 video.");
+    input.value = "";
+    return;
+  }
 
- if(file.type!=='video/mp4' &&
- !/\.(mp4|m4v)$/i.test(file.name)){
-  fileInfo.textContent='Please select an MP4 video.';
-  return;
- }
+  selectedFile = file;
 
- selectedFile=file;
- if(previewURL)URL.revokeObjectURL(previewURL);
- previewURL=URL.createObjectURL(file);
+  if (videoURL) URL.revokeObjectURL(videoURL);
 
- preview.src=previewURL;
- preview.hidden=false;
- details.style.display='block';
- fileInfo.textContent='Video selected successfully';
+  videoURL = URL.createObjectURL(file);
+  preview.src = videoURL;
+  preview.hidden = false;
 
- document.getElementById('videoName').textContent='Name: '+file.name;
- document.getElementById('videoSize').textContent='Size: '+formatSize(file.size);
+  info.textContent = "Video: " + file.name +
+    " | Size: " + ViralCutAI.formatBytes(file.size);
 
- const video=document.createElement('video');
- video.preload='metadata';
- video.onloadedmetadata=()=>{
-  document.getElementById('videoDuration').textContent=
-   'Duration: '+Math.floor(video.duration/60)+' min '+Math.floor(video.duration%60)+' sec';
+  continueBtn.disabled = true;
 
-  document.getElementById('videoResolution').textContent=
-   'Resolution: '+video.videoWidth+' × '+video.videoHeight;
-  URL.revokeObjectURL(video.src);
- };
- video.onerror=()=>{
-  document.getElementById('videoDuration').textContent='Duration: unavailable';
- };
- video.src=URL.createObjectURL(file);
+  try {
+    await ViralCutAI.saveVideo(file);
+    continueBtn.disabled = false;
+  } catch (error) {
+    alert("Video could not be saved: " + error.message);
+  }
 });
 
-continueBtn.addEventListener('click',async()=>{
- if(!selectedFile)return;
-
- continueBtn.disabled=true;
- continueBtn.textContent='Saving video...';
-
- try{
-  const request=indexedDB.open('ViralCutAI',1);
-
-  request.onupgradeneeded=()=>{
-   const db=request.result;
-   if(!db.objectStoreNames.contains('videos')){
-    db.createObjectStore('videos');
-   }
-  };
-
-  request.onsuccess=()=>{
-   const db=request.result;
-   const tx=db.transaction('videos','readwrite');
-   tx.objectStore('videos').put(selectedFile,'sourceVideo');
-
-   tx.oncomplete=()=>{
-    window.location.href='editor.html';
-   };
-
-   tx.onerror=()=>{
-    alert('Could not save video. Check device storage.');
-    continueBtn.disabled=false;
-    continueBtn.textContent='Continue to Editor →';
-   };
-  };
-
-  request.onerror=()=>{
-   throw new Error('Storage unavailable');
-  };
-
- }catch(error){
-  alert('Video could not be saved: '+error.message);
-  continueBtn.disabled=false;
-  continueBtn.textContent='Continue to Editor →';
- }
+continueBtn.addEventListener("click", () => {
+  if (selectedFile) {
+    location.href = "editor.html";
+  }
 });
 </script>
 </body>
 </html>
+   
