@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,36 +6,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d18">
 <title>ViralCut AI - Simple Clip Maker</title>
+
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#141f34;--line:#2b3b59;--text:#f4f7ff;--muted:#aab8d0;--accent:#7657ff}
+:root{
+  color-scheme:dark;
+  --bg:#080d18;
+  --panel:#141f34;
+  --line:#2b3b59;
+  --text:#f4f7ff;
+  --muted:#aab8d0;
+  --accent:#7657ff
+}
 *{box-sizing:border-box}
-body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{
+  margin:0;
+  padding:14px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif
+}
 main{max-width:620px;margin:auto}
 header{text-align:center;padding:22px 8px 14px}
 h1{font-size:30px;margin:0;color:#aebaff}
 header p,.muted{color:var(--muted);line-height:1.5}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
-.step{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin:0 0 14px}
-.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#30285f;color:#e2dcff;font-size:15px}
-input,select,button{width:100%;min-height:50px;border-radius:12px;font-size:16px}
-input[type=file],select{padding:12px;background:#0b1425;color:#fff;border:1px solid #435575}
-button{border:0;padding:14px;background:linear-gradient(135deg,#7054f5,#947cff);color:#fff;font-weight:700;margin-top:12px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0
+}
+.step{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:19px;
+  font-weight:700;
+  margin:0 0 14px
+}
+.num{
+  display:inline-grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:#30285f;
+  color:#e2dcff;
+  font-size:15px
+}
+input,select,button{
+  width:100%;
+  min-height:50px;
+  border-radius:12px;
+  font-size:16px
+}
+input[type=file],select{
+  padding:12px;
+  background:#0b1425;
+  color:#fff;
+  border:1px solid #435575
+}
+button{
+  border:0;
+  padding:14px;
+  background:linear-gradient(135deg,#7054f5,#947cff);
+  color:#fff;
+  font-weight:700;
+  margin-top:12px
+}
 button:disabled{opacity:.45}
-video{width:100%;max-height:38vh;object-fit:contain;background:#000;border-radius:12px;margin-top:12px}
-.status{padding:13px;border-radius:11px;background:#202e49;color:#dce6f8;line-height:1.5;overflow-wrap:anywhere}
-progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
-.clip{border:1px solid #354866;border-radius:13px;padding:13px;margin:12px 0;background:#0d1729}
+video{
+  width:100%;
+  max-height:38vh;
+  object-fit:contain;
+  background:#000;
+  border-radius:12px;
+  margin-top:12px
+}
+.status{
+  padding:13px;
+  border-radius:11px;
+  background:#202e49;
+  color:#dce6f8;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+progress{
+  width:100%;
+  height:13px;
+  accent-color:var(--accent);
+  margin:12px 0
+}
+.clip{
+  border:1px solid #354866;
+  border-radius:13px;
+  padding:13px;
+  margin:12px 0;
+  background:#0d1729
+}
 .clip strong{display:block;margin-bottom:8px}
-.clip a{display:block;color:#c8c0ff;font-weight:700;margin-top:10px;padding:10px 0}
+.clip a{
+  display:block;
+  color:#c8c0ff;
+  font-weight:700;
+  margin-top:10px;
+  padding:10px 0
+}
 .small{font-size:12px;color:var(--muted)}
 .hidden{display:none!important}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
   <h1>✂️ ViralCut AI</h1>
-  <p>Upload. Choose format. Generate clips. Download. Create description.</p>
+  <p>Upload. Choose format. Generate clips. Download.</p>
 </header>
 
 <section class="card">
@@ -56,7 +144,9 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 
 <section class="card">
   <h2 class="step"><span class="num">3</span> Generate Clips</h2>
-  <p class="muted">AI scans the video, finds highlight moments and exports your clips automatically.</p>
+  <p class="muted">
+    AI scans the video, finds highlight moments and exports your clips automatically.
+  </p>
   <button id="generateBtn" disabled>✦ Generate Viral Clips</button>
   <progress id="progress" value="0" max="100" class="hidden"></progress>
   <p id="status" class="status">Upload a video to start.</p>
@@ -64,209 +154,261 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 
 <section class="card">
   <h2 class="step"><span class="num">4</span> Download Clips</h2>
-  <div id="clips"><p class="muted">Your finished clips will appear here.</p></div>
+  <div id="clips">
+    <p class="muted">Your finished clips will appear here.</p>
+  </div>
 </section>
 
+<p class="small">
+  Processing runs in this browser. Keep this page open until export finishes.
+  Only process videos you own or are authorized to use.
+</p>
 
-
-<p class="small">Processing runs in this browser. Keep this page open until export finishes. Only process videos you own or are authorized to use.</p>
 </main>
 
 <script type="module">
-import {
-  detectViralScenes,
-  generateSmartDescription
-} from "./ai-engine.js";
+
+import { detectViralScenes } from "./ai-engine.js";
+
 import { exportSelectedMoments } from "./auto-clip-engine.js";
 
 const $ = id => document.getElementById(id);
+
 let sourceFile = null;
 let sourceUrl = null;
 let busy = false;
 let clipUrls = [];
-let detectedScenes = [];
 
-function setStatus(message) { $("status").textContent = message; }
-function setProgress(value) {
-  $("progress").classList.remove("hidden");
-  $("progress").value = Math.max(0, Math.min(100, value));
+function setStatus(message){
+  $("status").textContent = message;
 }
-function clearOldClips() {
+
+function setProgress(value){
+  $("progress").classList.remove("hidden");
+  $("progress").value = Math.max(0,Math.min(100,value));
+}
+
+function clearOldClips(){
   clipUrls.forEach(url => URL.revokeObjectURL(url));
   clipUrls = [];
   $("clips").innerHTML = "";
 }
-function addClip(blob, index, moment) {
+
+function addClip(blob,index,moment){
+
   const url = URL.createObjectURL(blob);
   clipUrls.push(url);
+
   const card = document.createElement("div");
   card.className = "clip";
+
   const title = document.createElement("strong");
-  title.textContent = `Clip ${index} · ${moment.start.toFixed(1)}s–${moment.end.toFixed(1)}s`;
+
+  title.textContent =
+    `Clip ${index} · ${moment.start.toFixed(1)}s–${moment.end.toFixed(1)}s`;
+
   const video = document.createElement("video");
   video.src = url;
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";
+
   const link = document.createElement("a");
   link.href = url;
   link.download = `ViralCut-Clip-${index}.mp4`;
   link.textContent = "⬇ Download MP4";
-  card.append(title, video, link);
+
+  card.append(title,video,link);
+
   $("clips").append(card);
 }
 
-$("videoFile").addEventListener("change", event => {
+$("videoFile").addEventListener("change",event => {
+
   const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("video/")) {
+
+  if(!file) return;
+
+  if(!file.type.startsWith("video/")){
     setStatus("Please select a valid video file.");
     event.target.value = "";
     return;
   }
-  if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+
+  if(sourceUrl) URL.revokeObjectURL(sourceUrl);
+
   sourceFile = file;
   sourceUrl = URL.createObjectURL(file);
+
   $("sourcePreview").src = sourceUrl;
   $("sourcePreview").classList.remove("hidden");
-  $("videoInfo").textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+
+  $("videoInfo").textContent =
+    `${file.name} · ${(file.size/1048576).toFixed(1)} MB`;
+
   $("generateBtn").disabled = false;
-  $("status").textContent = "Video ready. Choose aspect ratio and generate clips.";
+
+  setStatus("Video ready. Choose aspect ratio and generate clips.");
+
   clearOldClips();
-  detectedScenes = [];
-  $("descriptionBtn").disabled = true;
-  $("copyDescriptionBtn").disabled = true;
-  $("descriptionOutput").value = "";
-  $("descriptionStatus").textContent = "Generate clips first, then create your description.";
+
   $("progress").classList.add("hidden");
+
 });
 
-$("generateBtn").addEventListener("click", async () => {
-  if (!sourceFile || busy) return;
+$("generateBtn").addEventListener("click",async () => {
+
+  if(!sourceFile || busy) return;
+
   busy = true;
   $("generateBtn").disabled = true;
+
   clearOldClips();
+
   setProgress(0);
-  try {
+
+  try{
+
     setStatus("Step 1/2 · AI is scanning video frames...");
-    const analysis = await detectViralScenes(sourceFile, {
-      maxFrames: 60,
-      sampleEverySeconds: 4,
-      onStatus: message => setStatus("AI detection · " + message),
-      onProgress: info => setProgress(Math.round(info.percent * 0.35))
+
+    const analysis = await detectViralScenes(sourceFile,{
+
+      maxFrames:60,
+
+      sampleEverySeconds:4,
+
+      onStatus:message =>
+        setStatus("AI detection · " + message),
+
+      onProgress:info =>
+        setProgress(Math.round(info.percent * 0.35))
+
     });
 
-    if (!analysis.scenes || !analysis.scenes.length) {
+    if(!analysis.scenes || !analysis.scenes.length){
       throw new Error("No highlight moments were detected in this video.");
     }
 
-    detectedScenes = analysis.scenes;
-    $("descriptionBtn").disabled = false;
-    $("descriptionStatus").textContent = "Highlights detected. You can now generate a description.";
-
     const video = $("sourcePreview");
+
+    if(!Number.isFinite(video.duration) || video.duration <= 0){
+
+      await new Promise((resolve,reject) => {
+
+        video.addEventListener("loadedmetadata",resolve,{once:true});
+
+        video.addEventListener("error",reject,{once:true});
+
+      });
+
+    }
+
     const duration = Number(video.duration);
-    if (!Number.isFinite(duration) || duration <= 0) {
+
+    if(!Number.isFinite(duration) || duration <= 0){
       throw new Error("Could not read the video duration.");
     }
 
     const targetLength = 30;
-    const moments = analysis.scenes.slice(0, 8).map(scene => {
+
+    const moments = analysis.scenes.slice(0,8).map(scene => {
+
       const center = Number(scene.time);
-      const start = Math.max(0, Math.min(duration - 1, center - targetLength / 2));
-      const end = Math.min(duration, start + targetLength);
-      return { start, end, score: scene.score, label: scene.label };
+
+      const start = Math.max(
+        0,
+        Math.min(duration - 1,center - targetLength / 2)
+      );
+
+      const end = Math.min(duration,start + targetLength);
+
+      return {
+        start,
+        end,
+        score:scene.score,
+        label:scene.label
+      };
+
     }).filter(moment => moment.end - moment.start >= 5);
 
-    if (!moments.length) throw new Error("No valid clip moments were found.");
+    if(!moments.length){
+      throw new Error("No valid clip moments were found.");
+    }
 
     setStatus(`Step 2/2 · Exporting ${moments.length} clips...`);
+
     setProgress(45);
 
     const result = await exportSelectedMoments(
+
       sourceFile,
+
       moments,
+
       info => {
-        const overall = 45 + Math.round((info.overallProgress || 0) * 0.55);
+
+        const overall =
+          45 + Math.round((info.overallProgress || 0) * 0.55);
+
         setProgress(overall);
-        setStatus(`Exporting clip ${info.clip} of ${info.totalClips}...`);
+
+        setStatus(
+          `Exporting clip ${info.clip} of ${info.totalClips}...`
+        );
+
       },
+
       async clip => {
-        addClip(clip.blob, clip.index, moments[clip.index - 1]);
+
+        addClip(
+          clip.blob,
+          clip.index,
+          moments[clip.index - 1]
+        );
+
       },
+
       {
-        aspectRatio: $("aspectRatio").value,
-        fit: "cover"
+        aspectRatio:$("aspectRatio").value,
+        fit:"cover"
       }
+
     );
 
     setProgress(100);
-    setStatus(`Completed · ${result.totalClips} clips are ready to download.`);
-    if (!result.totalClips) $("clips").textContent = "No clips were exported.";
-  } catch (error) {
-    setStatus("Could not finish: " + (error && error.message ? error.message : String(error)));
-  } finally {
+
+    setStatus(
+      `Completed · ${result.totalClips} clips are ready to download.`
+    );
+
+    if(!result.totalClips){
+      $("clips").textContent = "No clips were exported.";
+    }
+
+  }catch(error){
+
+    setStatus(
+      "Could not finish: " +
+      (error && error.message ? error.message : String(error))
+    );
+
+  }finally{
+
     busy = false;
     $("generateBtn").disabled = !sourceFile;
+
   }
+
 });
 
+window.addEventListener("pagehide",() => {
 
+  if(sourceUrl) URL.revokeObjectURL(sourceUrl);
 
-$("descriptionBtn").addEventListener("click", async () => {
-  if (!sourceFile || busy) return;
-
-  busy = true;
-  $("descriptionBtn").disabled = true;
-  $("copyDescriptionBtn").disabled = true;
-  $("descriptionStatus").textContent =
-    "Smart AI is preparing your description...";
-
-  try {
-    const result = await generateSmartDescription(sourceFile, {
-      onStatus: message => {
-        $("descriptionStatus").textContent = message;
-      }
-    });
-
-    const output =
-      "TITLE\n" + result.title +
-      "\n\nDESCRIPTION\n" + result.description;
-
-    $("descriptionOutput").value = output;
-    $("copyDescriptionBtn").disabled = false;
-
-    $("descriptionStatus").textContent =
-      "Smart Description generated successfully.";
-
-  } catch (error) {
-    $("descriptionStatus").textContent =
-      "Description error: " +
-      (error.message || String(error));
-  } finally {
-    busy = false;
-    $("descriptionBtn").disabled = !sourceFile;
-  }
-});
-
-
-$("copyDescriptionBtn").addEventListener("click", async () => {
-  const text = $("descriptionOutput").value;
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    $("descriptionStatus").textContent = "Description copied.";
-  } catch {
-    $("descriptionOutput").focus();
-    $("descriptionOutput").select();
-    $("descriptionStatus").textContent = "Select and copy the description manually.";
-  }
-});
-
-window.addEventListener("pagehide", () => {
-  if (sourceUrl) URL.revokeObjectURL(sourceUrl);
   clipUrls.forEach(url => URL.revokeObjectURL(url));
+
 });
+
 </script>
 </body>
 </html>
