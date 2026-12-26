@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>ViralCut AI</title>
+<style>
+:root{--bg:#090d18;--panel:#121a2b;--panel2:#19243a;--text:#f4f7ff;--muted:#9ba8c2;--accent:#8b5cf6;--cyan:#22d3ee;--line:#293550}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2450 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.5px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-size:21px}
+.pill{border:1px solid #3b4770;background:#171f39;color:#c9d3ff;border-radius:99px;padding:6px 11px;font-size:12px}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-1.2px}h1 span{background:linear-gradient(90deg,#a78bfa,#67e8f9);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 23px;max-width:620px}.panel{background:linear-gradient(160deg,#151e32,#101727);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 14px 40px #0003}
+.panel h2{font-size:17px;margin:0 0 13px}.drop{border:1.5px dashed #59658b;border-radius:16px;padding:25px 14px;text-align:center;background:#0c1322}
+.uploadicon{font-size:32px;margin-bottom:5px}.drop strong{display:block;font-size:16px}.hint{color:var(--muted);font-size:12px;margin-top:6px}
+input[type=file]{display:none}.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:12px;padding:12px 17px;font-weight:700;background:linear-gradient(100deg,var(--accent),#536dff);color:white;cursor:pointer;margin-top:14px}
+.fileinfo{font-size:13px;color:#a5f3fc;margin-top:10px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1424;color:var(--text);font:inherit}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}.featuregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature{background:#0d1525;border:1px solid var(--line);border-radius:13px;padding:12px}.feature b{display:block;font-size:13px}.feature small{color:var(--muted)}
+footer{text-align:center;color:#77839e;font-size:12px;margin-top:24px}
+@media(max-width:480px){.grid,.featuregrid{grid-template-columns:1fr}.panel{padding:15px}.top{margin-bottom:23px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="logo">▶</div>ViralCut AI</div><div class="pill">PHASE 1 · DESIGN</div></header>
+<section><h1>Turn long videos into <span>viral moments.</span></h1><p class="sub">Upload a video, choose your format and prepare it for AI-powered clipping. Built for creators on mobile.</p></section>
+<section class="panel">
+<h2>1. Add your video</h2>
+<div class="drop"><div class="uploadicon">🎬</div><strong>Choose a video from your phone</strong><div class="hint">Select a video file to preview it here. Only use videos you own or have permission to edit.</div><label class="btn" for="videoFile">Choose video</label><input id="videoFile" type="file" accept="video/*"><div class="fileinfo" id="fileInfo"></div></div>
+<video id="preview" controls playsinline style="display:none;width:100%;max-height:320px;border-radius:13px;margin-top:14px;background:#000"></video>
+</section>
+<section class="panel">
+<h2>2. Clip preferences</h2>
+<div class="grid">
+<div class="field"><label for="format">Video format</label><select id="format"><option value="9:16">9:16 · Shorts / Reels / TikTok</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option></select></div>
+<div class="field"><label for="platform">Target platform</label><select id="platform"><option>YouTube Shorts</option><option>Instagram Reels</option><option>TikTok</option><option>Multiple platforms</option></select></div>
+<div class="field"><label for="length">Preferred clip length</label><select id="length"><option>Auto select</option><option>15–30 seconds</option><option>30–45 seconds</option><option>45–60 seconds</option><option>60–90 seconds</option></select></div>
+<div class="field"><label for="language">Subtitle / caption language</label><select id="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+</div>
+<p class="note">No fixed app-level source-video duration cap is planned. Very large videos will need chunk-based processing; actual limits depend on your phone, browser storage and available memory.</p>
+<button class="btn" id="prepare">Prepare clipping brief</button><p class="fileinfo" id="status" aria-live="polite"></p>
+</section>
+<section class="panel"><h2>What ViralCut AI is being built to do</h2><div class="featuregrid">
+<div class="feature">✨ <b>AI moment detection</b><small>Find engaging moments in long videos.</small></div>
+<div class="feature">✂️ <b>Automatic clipping</b><small>Create multiple short clips.</small></div>
+<div class="feature">💬 <b>Smart subtitles</b><small>Generate readable captions.</small></div>
+<div class="feature">📱 <b>Creator formats</b><small>Prepare vertical, square and landscape outputs.</small></div>
+</div></section>
+<footer>ViralCut AI · Early prototype · AI processing is not connected yet.</footer>
+</main>
+<script>
+const picker=document.getElementById('videoFile'),preview=document.getElementById('preview'),info=document.getElementById('fileInfo');
+let videoUrl=null;
+picker.addEventListener('change',()=>{
+ const file=picker.files&&picker.files[0]; if(!file)return;
+ if(videoUrl)URL.revokeObjectURL(videoUrl);
+ videoUrl=URL.createObjectURL(file);preview.src=videoUrl;preview.style.display='block';
+ info.textContent=`Selected: ${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
+});
+document.getElementById('prepare').addEventListener('click',()=>{
+ const file=picker.files&&picker.files[0];
+ if(!file){document.getElementById('status').textContent='Please choose a video first.';return;}
+ const brief={file:file.name,format:document.getElementById('format').value,platform:document.getElementById('platform').value,length:document.getElementById('length').value,language:document.getElementById('language').value};
+ document.getElementById('status').textContent='Your preferences are ready. AI clipping will be added in a later phase.';
+ console.log('ViralCut AI clipping brief:',brief);
+});
+</script>
+</body>
+</html>
