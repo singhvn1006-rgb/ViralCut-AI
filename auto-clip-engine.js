@@ -9,12 +9,7 @@ import {
   Mp4OutputFormat
 } from "https://esm.sh/mediabunny";
 
-export async function exportSelectedMoments(
-  file,
-  moments,
-  onProgress,
-  onClip
-) {
+export async function exportSelectedMoments(file,moments,onProgress,onClip,options={}) {
   if (!file || !file.size) {
     throw new Error("Original video is missing.");
   }
@@ -51,12 +46,29 @@ export async function exportSelectedMoments(
       target: new BufferTarget()
     });
 
-    const conversion = await Conversion.init({
-      input,
-      output,
-      tracks: "primary",
-      trim: { start, end }
-    });
+    const presets = {
+  "original": null,
+  "9:16": { width: 1080, height: 1920 },
+  "16:9": { width: 1920, height: 1080 },
+  "1:1": { width: 1080, height: 1080 }
+};
+
+const selectedRatio = options.aspectRatio || "original";
+const preset = presets[selectedRatio];
+
+const conversion = await Conversion.init({
+  input,
+  output,
+  tracks: "primary",
+  trim: { start, end },
+  video: preset ? {
+    width: preset.width,
+    height: preset.height,
+    fit: options.fit || "cover",
+    forceTranscode: true,
+    hardwareAcceleration: "prefer-hardware"
+  } : undefined
+});
 
     if (!conversion.isValid) {
       throw new Error(
