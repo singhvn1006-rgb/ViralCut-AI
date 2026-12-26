@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>ViralCut AI - Processing</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
+main{max-width:700px;margin:auto;padding:25px 16px}
+header{text-align:center;padding:20px}
+h1{color:#8297ff}
+.card{background:#131e32;border:1px solid #2b3b5b;border-radius:16px;padding:22px;margin:18px 0}
+p{color:#aab6d0;line-height:1.6}
+.progress{height:14px;background:#263653;border-radius:20px;overflow:hidden;margin:20px 0}
+#bar{height:100%;width:0;background:#54d6a0;transition:width .3s}
+button{width:100%;padding:15px;background:#596fff;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.5}
+.info{font-size:13px;color:#aab6d0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🎬 ViralCut AI</h1>
+<p>Video Processing Center</p>
+</header>
+
+<section class="card">
+<h2>Processing Status</h2>
+<p id="status">Checking your video and settings...</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="percent">0%</p>
+<p class="info" id="details"></p>
+<button id="startBtn" disabled>Start Processing</button>
+</section>
+</main>
+
+<script>
+const statusText=document.getElementById('status');
+const details=document.getElementById('details');
+const startBtn=document.getElementById('startBtn');
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('ViralCutAI',1);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function checkVideo(){
+ try{
+  const db=await openDB();
+  const tx=db.transaction('videos','readonly');
+  const req=tx.objectStore('videos').get('sourceVideo');
+
+  req.onsuccess=()=>{
+   const file=req.result;
+   const settings=JSON.parse(sessionStorage.getItem('clipSettings')||'null');
+
+   if(!file||!settings){
+    statusText.textContent='Video or settings not found.';
+    details.textContent='Return to the home page and select a video again.';
+    return;
+   }
+
+   statusText.textContent='Video ready for processing.';
+   details.textContent='File: '+file.name+
+    ' | Clip duration: '+settings.duration+
+    ' seconds | Quality: '+settings.quality;
+   startBtn.disabled=false;
+  };
+ }catch(error){
+  statusText.textContent='Storage error: '+error.message;
+ }
+}
+
+startBtn.addEventListener('click',()=>{
+ statusText.textContent=
+ 'Processing engine is not connected yet. The next development step will connect the MP4 cutting engine.';
+ details.textContent=
+ 'Your selected video and settings are available. No video has been cut yet.';
+ startBtn.disabled=true;
+});
+
+checkVideo();
+</script>
+</body>
+</html>
