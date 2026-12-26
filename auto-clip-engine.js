@@ -81,51 +81,61 @@ const conversion = await Conversion.init({
     forceTranscode: true,
     hardwareAcceleration: "prefer-hardware",
 
-    process: hasOverlay ? (sample) => {
-      const width = sample.displayWidth;
-      const height = sample.displayHeight;
+  process: (overlay.text || (overlay.subtitles && overlay.subtitles.length)) ? (sample) => {
+  const width = sample.displayWidth;
+  const height = sample.displayHeight;
 
-      if (!overlayCanvas) {
-        overlayCanvas = new OffscreenCanvas(width, height);
-        overlayCtx = overlayCanvas.getContext("2d");
-      }
+  if (!overlayCanvas) {
+    overlayCanvas = new OffscreenCanvas(width, height);
+    overlayCtx = overlayCanvas.getContext("2d");
+  }
 
-      overlayCtx.clearRect(0, 0, width, height);
-      sample.draw(overlayCtx, 0, 0);
+  overlayCtx.clearRect(0, 0, width, height);
+  sample.draw(overlayCtx, 0, 0);
 
-      const activeSubtitle = (overlay.subtitles || []).find(
-        item =>
-          sample.timestamp >= Number(item.start) &&
-          sample.timestamp <= Number(item.end)
-      );
+  // Find subtitle matching this video frame
+  const clipTime = sample.timestamp + start;
 
-      const caption =
-        activeSubtitle?.text || overlay.text || "";
+  const activeSubtitle = Array.isArray(overlay.subtitles)
+    ? overlay.subtitles.find(item =>
+        clipTime >= Number(item.start) &&
+        clipTime < Number(item.end)
+      )
+    : null;
 
-      if (caption) {
-        const size = Number(overlay.fontSize) || 32;
-        const y =
-          overlay.position === "top" ? size * 1.5 :
-          overlay.position === "center" ? height / 2 :
-          height - size * 1.5;
+  const displayText = activeSubtitle
+    ? activeSubtitle.text
+    : overlay.text;
 
-        overlayCtx.font = `bold ${size}px Arial`;
-        overlayCtx.textAlign = "center";
-        overlayCtx.textBaseline = "middle";
-        overlayCtx.fillStyle = overlay.color || "#ffffff";
-        overlayCtx.shadowColor = "#000000";
-        overlayCtx.shadowBlur = 5;
+  if (displayText) {
+    const size = Number(overlay.fontSize) || 32;
+    const margin = size * 1.5;
 
-        overlayCtx.fillText(
-          caption,
-          width / 2,
-          y,
-          width * 0.9
-        );
-      }
+    let y = height - margin;
 
-      return overlayCanvas;
-    } : undefined
+    if (overlay.position === "top") {
+      y = margin;
+    } else if (overlay.position === "center") {
+      y = height / 2;
+    }
+
+    overlayCtx.font = `bold ${size}px Arial`;
+    overlayCtx.textAlign = "center";
+    overlayCtx.textBaseline = "middle";
+    overlayCtx.fillStyle = overlay.color || "#ffffff";
+    overlayCtx.shadowColor = "#000000";
+    overlayCtx.shadowBlur = 5;
+
+    overlayCtx.fillText(
+      displayText,
+      width / 2,
+      y,
+      width * 0.9
+    );
+  }
+
+  return overlayCanvas;
+} : undefined
 
   } : undefined
 });
