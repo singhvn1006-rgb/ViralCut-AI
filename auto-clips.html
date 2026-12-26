@@ -49,6 +49,23 @@ video{width:100%;border-radius:9px;margin-top:10px}
 <p id="videoName"></p>
 <div id="sceneList"></div>
 <button id="selectAll" disabled>Select All Scenes</button>
+  <div style="margin:15px 0;">
+  <label for="aspectRatio">
+    <strong>Select Aspect Ratio</strong>
+  </label>
+
+  <select id="aspectRatio"
+    style="width:100%;padding:12px;margin-top:8px;
+    background:#172033;color:white;border-radius:8px;
+    border:1px solid #526078;font-size:16px;">
+
+    <option value="original">Original Ratio</option>
+    <option value="9:16">9:16 - Shorts / Reels</option>
+    <option value="16:9">16:9 - YouTube</option>
+    <option value="1:1">1:1 - Square</option>
+
+  </select>
+</div>
 <button id="exportBtn" disabled>Export Selected Clips</button>
 <p id="progressText"></p>
 <progress id="progress" value="0" max="100"></progress>
@@ -210,7 +227,7 @@ exportBtn.addEventListener("click",async () => {
   selectAll.disabled = true;
   progress.value = 0;
   downloads.innerHTML = "";
-
+const aspectRatio = document.getElementById("aspectRatio").value;
   try {
     status.textContent = "Exporting selected moments...";
 
@@ -228,7 +245,9 @@ exportBtn.addEventListener("click",async () => {
       async clip => {
         exportNumber++;
         addDownload(clip);
-      }
+      },
+{ aspectRatio, fit: "cover" }
+
     );
 
     status.textContent =
