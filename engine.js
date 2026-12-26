@@ -89,12 +89,7 @@ export async function cutIntoClips(
       tracks: "primary",
       trim: { start, end },
 
-      // Keep the original display dimensions.
-      // No artificial 4K upscaling.
-      video: {
-        width: originalWidth,
-        height: originalHeight
-      }
+
     });
 
     if (!conversion.isValid) {
