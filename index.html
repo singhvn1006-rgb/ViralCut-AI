@@ -80,7 +80,10 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 </main>
 
 <script type="module">
-import { detectViralScenes } from "./ai-engine.js";
+import {
+  detectViralScenes,
+  generateSmartDescription
+} from "./ai-engine.js";
 import { exportSelectedMoments } from "./auto-clip-engine.js";
 
 const $ = id => document.getElementById(id);
