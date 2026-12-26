@@ -1,1 +1,153 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <title>ViralCut AI</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <main class="app">
+
+    <header class="app-header">
+      <div class="brand-icon">✂</div>
+      <h1>ViralCut <span>AI</span></h1>
+      <p>Turn long videos into viral clips</p>
+    </header>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2>Upload Video</h2>
+          <p>Select your video file</p>
+        </div>
+      </div>
+
+      <label class="upload-area" for="videoFile">
+        <span class="upload-icon">＋</span>
+        <strong>Choose Video</strong>
+        <small>MP4, MOV and other video formats</small>
+      </label>
+
+      <input
+        type="file"
+        id="videoFile"
+        accept="video/*"
+        hidden
+      >
+
+      <p id="videoInfo" class="info-message">
+        No video selected
+      </p>
+
+      <video
+        id="sourcePreview"
+        class="video-preview"
+        controls
+        playsinline
+        hidden
+      ></video>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2>Aspect Ratio</h2>
+          <p>Choose your video format</p>
+        </div>
+      </div>
+
+      <div class="ratio-options">
+        <label class="ratio-option">
+          <input type="radio" name="aspectRatio" value="9:16" checked>
+          <span class="ratio-shape vertical"></span>
+          <strong>9:16</strong>
+          <small>Shorts / Reels</small>
+        </label>
+
+        <label class="ratio-option">
+          <input type="radio" name="aspectRatio" value="16:9">
+          <span class="ratio-shape horizontal"></span>
+          <strong>16:9</strong>
+          <small>YouTube</small>
+        </label>
+
+        <label class="ratio-option">
+          <input type="radio" name="aspectRatio" value="1:1">
+          <span class="ratio-shape square"></span>
+          <strong>1:1</strong>
+          <small>Square</small>
+        </label>
+
+        <label class="ratio-option">
+          <input type="radio" name="aspectRatio" value="original">
+          <span class="ratio-shape original"></span>
+          <strong>Original</strong>
+          <small>Keep size</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span class="step-number">03</span>
+        <div>
+          <h2>Generate Clips</h2>
+          <p>AI finds interesting moments</p>
+        </div>
+      </div>
+
+      <div class="clip-settings">
+        <span>Clip duration</span>
+        <strong>30 Seconds</strong>
+      </div>
+
+      <button id="generateBtn" class="generate-button" disabled>
+        ✦ Generate Viral Clips
+      </button>
+
+      <div id="progressArea" hidden>
+        <div class="progress-info">
+          <span id="progressText">Preparing...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <progress id="progressBar" value="0" max="100"></progress>
+      </div>
+
+      <p id="status" class="status-message">
+        Upload a video to get started.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span class="step-number">04</span>
+        <div>
+          <h2>Your Clips</h2>
+          <p>Preview and download your clips</p>
+        </div>
+      </div>
+
+      <div id="clips" class="clips-container">
+        <div class="empty-state">
+          <span>🎬</span>
+          <p>Your generated clips will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>ViralCut AI · Video processing in your browser</p>
+    </footer>
+
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
