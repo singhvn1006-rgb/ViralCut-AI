@@ -92,7 +92,19 @@ a{color:#70b5ff}
 <p id="status">Upload a video to begin.</p>
 <div id="downloads"></div>
 </div>
+<div class="card">
+  <h3>4. AI Auto Subtitles</h3>
 
+  <button id="subtitleBtn">
+    Generate Auto Subtitles
+  </button>
+
+  <p id="subtitleStatus">
+    Upload a video to generate subtitles.
+  </p>
+
+  <div id="subtitleList"></div>
+</div>
 </main>
 
 <script type="module">
@@ -110,7 +122,9 @@ const exportBtn=document.getElementById("exportBtn");
 const progress=document.getElementById("progress");
 const status=document.getElementById("status");
 const downloads=document.getElementById("downloads");
-
+const subtitleBtn=document.getElementById("subtitleBtn");
+const subtitleStatus=document.getElementById("subtitleStatus");
+const subtitleList=document.getElementById("subtitleList");
 let sourceFile=null;
 let videoDuration=0;
 let videoURL=null;
