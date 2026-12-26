@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>ViralCut AI - Results</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:760px;margin:auto}
+h1{font-size:28px}
+.card{background:#151d30;border:1px solid #293650;border-radius:16px;padding:18px;margin:18px 0}
+p{color:#aebbd2;line-height:1.6}
+button,a{display:block;width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#7657ff;color:white;font-weight:bold;text-align:center;text-decoration:none;font-size:15px}
+.secondary{background:#26334b}
+.status{padding:14px;background:#302a19;border-radius:10px;color:#ffdf91}
+</style>
+</head>
+<body>
+<main>
+<h1>ViralCut AI</h1>
+<p>Your video results</p>
+
+<div class="card">
+<h2>Processing Results</h2>
+<div class="status" id="status">
+No processed clips available yet.
+</div>
+<p id="details">Your selected video and clip settings will be shown here.</p>
+</div>
+
+<div class="card">
+<h3>Next Step</h3>
+<p>The video cutting engine is not connected yet. Once it is connected, your generated clips will appear here with preview and download options.</p>
+</div>
+
+<a href="index.html">Back to Home</a>
+<a class="secondary" href="editor.html">Edit Video Settings</a>
+</main>
+
+<script>
+const status = document.getElementById("status");
+const details = document.getElementById("details");
+
+try {
+const settings = JSON.parse(sessionStorage.getItem("clipSettings") || "null");
+if(settings){
+details.textContent =
+"Selected clip duration: " + (settings.duration || "Not set") +
+" seconds. Quality: " + (settings.quality || "Default") + ".";
+}
+} catch(error) {
+details.textContent = "Video settings could not be loaded.";
+}
+</script>
+</body>
+</html>
