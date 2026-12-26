@@ -34,7 +34,7 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 <main>
 <header>
   <h1>✂️ ViralCut AI</h1>
-  <p>Upload. Choose format. Generate clips. Download.</p>
+  <p>Upload. Choose format. Generate clips. Download. Create description.</p>
 </header>
 
 <section class="card">
@@ -56,21 +56,24 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 
 <section class="card">
   <h2 class="step"><span class="num">3</span> Generate Clips</h2>
-  <p class="muted">AI scans the video, finds highlight moments, creates captions and exports your clips automatically.</p>
+  <p class="muted">AI scans the video, finds highlight moments and exports your clips automatically.</p>
   <button id="generateBtn" disabled>✦ Generate Viral Clips</button>
   <progress id="progress" value="0" max="100" class="hidden"></progress>
   <p id="status" class="status">Upload a video to start.</p>
 </section>
 
 <section class="card">
-  <h2 class="step"><span class="num">4</span> Subtitles</h2>
-  <p class="muted">Automatic speech subtitles are burned into the exported MP4 clips.</p>
-  <p id="subtitleStatus" class="status">Subtitles will be generated automatically.</p>
+  <h2 class="step"><span class="num">4</span> Download Clips</h2>
+  <div id="clips"><p class="muted">Your finished clips will appear here.</p></div>
 </section>
 
 <section class="card">
-  <h2 class="step"><span class="num">5</span> Download Clips</h2>
-  <div id="clips"><p class="muted">Your finished clips will appear here.</p></div>
+  <h2 class="step"><span class="num">5</span> Generate Description</h2>
+  <p class="muted">Generate a social-media description using the highlight information detected in your video.</p>
+  <button id="descriptionBtn" disabled>✦ Generate Description</button>
+  <textarea id="descriptionOutput" rows="7" readonly placeholder="Your video description will appear here." style="width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#0b1425;color:#fff;border:1px solid #435575;font:15px/1.5 Arial,sans-serif;"></textarea>
+  <button id="copyDescriptionBtn" disabled style="background:#334563">Copy Description</button>
+  <p id="descriptionStatus" class="status">Generate clips first, then create your description.</p>
 </section>
 
 <p class="small">Processing runs in this browser. Keep this page open until export finishes. Only process videos you own or are authorized to use.</p>
@@ -78,7 +81,6 @@ progress{width:100%;height:13px;accent-color:var(--accent);margin:12px 0}
 
 <script type="module">
 import { detectViralScenes } from "./ai-engine.js";
-import { generateSubtitles } from "./subtitle-engine.js";
 import { exportSelectedMoments } from "./auto-clip-engine.js";
 
 const $ = id => document.getElementById(id);
@@ -86,6 +88,7 @@ let sourceFile = null;
 let sourceUrl = null;
 let busy = false;
 let clipUrls = [];
+let detectedScenes = [];
 
 function setStatus(message) { $("status").textContent = message; }
 function setProgress(value) {
@@ -133,8 +136,12 @@ $("videoFile").addEventListener("change", event => {
   $("videoInfo").textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
   $("generateBtn").disabled = false;
   $("status").textContent = "Video ready. Choose aspect ratio and generate clips.";
-  $("subtitleStatus").textContent = "Subtitles will be generated automatically during processing.";
   clearOldClips();
+  detectedScenes = [];
+  $("descriptionBtn").disabled = true;
+  $("copyDescriptionBtn").disabled = true;
+  $("descriptionOutput").value = "";
+  $("descriptionStatus").textContent = "Generate clips first, then create your description.";
   $("progress").classList.add("hidden");
 });
 
@@ -145,7 +152,7 @@ $("generateBtn").addEventListener("click", async () => {
   clearOldClips();
   setProgress(0);
   try {
-    setStatus("Step 1/3 · AI is scanning video frames...");
+    setStatus("Step 1/2 · AI is scanning video frames...");
     const analysis = await detectViralScenes(sourceFile, {
       maxFrames: 60,
       sampleEverySeconds: 4,
@@ -156,6 +163,10 @@ $("generateBtn").addEventListener("click", async () => {
     if (!analysis.scenes || !analysis.scenes.length) {
       throw new Error("No highlight moments were detected in this video.");
     }
+
+    detectedScenes = analysis.scenes;
+    $("descriptionBtn").disabled = false;
+    $("descriptionStatus").textContent = "Highlights detected. You can now generate a description.";
 
     const video = $("sourcePreview");
     const duration = Number(video.duration);
@@ -173,16 +184,9 @@ $("generateBtn").addEventListener("click", async () => {
 
     if (!moments.length) throw new Error("No valid clip moments were found.");
 
-    setStatus("Step 2/3 · Generating subtitles with Whisper AI...");
-    $("subtitleStatus").textContent = "Loading speech recognition model...";
-    const subtitles = await generateSubtitles(sourceFile, message => {
-      $("subtitleStatus").textContent = message;
-      setStatus("Subtitles · " + message);
-    });
-    $("subtitleStatus").textContent = `${subtitles.length} subtitle segments generated. They will be burned into the clips.`;
+    setStatus(`Step 2/2 · Exporting ${moments.length} clips...`);
     setProgress(45);
 
-    setStatus(`Step 3/3 · Exporting ${moments.length} clips with subtitles...`);
     const result = await exportSelectedMoments(
       sourceFile,
       moments,
@@ -196,13 +200,7 @@ $("generateBtn").addEventListener("click", async () => {
       },
       {
         aspectRatio: $("aspectRatio").value,
-        fit: "cover",
-        overlay: {
-          subtitles,
-          fontSize: 34,
-          color: "#ffffff",
-          position: "bottom"
-        }
+        fit: "cover"
       }
     );
 
@@ -214,6 +212,42 @@ $("generateBtn").addEventListener("click", async () => {
   } finally {
     busy = false;
     $("generateBtn").disabled = !sourceFile;
+  }
+});
+
+
+function makeVideoDescription(scenes) {
+  const labels = scenes
+    .map(scene => String(scene.label || "").trim())
+    .filter(label => label && !/^scene\s*\d*$/i.test(label))
+    .slice(0, 5);
+
+  const uniqueLabels = [...new Set(labels)];
+  if (!uniqueLabels.length) {
+    return "Watch these highlights from my latest video! Which moment did you like the most? Share your thoughts in the comments.\n\n#ViralCutAI #VideoHighlights #Shorts #Reels";
+  }
+
+  const topic = uniqueLabels.join(", ");
+  return `Here are the most interesting moments from this video, featuring ${topic}. Watch till the end and tell me which moment you liked the most!\n\nLike, share and follow for more videos.\n\n#ViralCutAI #VideoHighlights #Shorts #Reels`;
+}
+
+$("descriptionBtn").addEventListener("click", () => {
+  if (!detectedScenes.length) return;
+  $("descriptionOutput").value = makeVideoDescription(detectedScenes);
+  $("copyDescriptionBtn").disabled = false;
+  $("descriptionStatus").textContent = "Description generated from the detected video highlights. Review it before posting.";
+});
+
+$("copyDescriptionBtn").addEventListener("click", async () => {
+  const text = $("descriptionOutput").value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("descriptionStatus").textContent = "Description copied.";
+  } catch {
+    $("descriptionOutput").focus();
+    $("descriptionOutput").select();
+    $("descriptionStatus").textContent = "Select and copy the description manually.";
   }
 });
 
