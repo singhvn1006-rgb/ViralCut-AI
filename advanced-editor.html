@@ -563,7 +563,8 @@ exportBtn.addEventListener("click", async () => {
         const link = document.createElement("a");
 
         link.href = downloadURL;
-        link.download = "ViralCut-AI-Edited.mp4";
+        const originalName = sourceFile.name.replace(/\.[^/.]+$/, "");
+link.download = originalName + "_ViralCut_Edited.mp4";
         link.textContent = "Download Edited MP4";
 
         downloads.appendChild(link);
