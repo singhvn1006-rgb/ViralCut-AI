@@ -24,6 +24,7 @@ export async function cutIntoClips(
     throw new Error("Invalid clip duration.");
   }
 
+  // Read original video metadata
   const metadataInput = new Input({
     source: new BlobSource(file),
     formats: ALL_FORMATS
@@ -34,6 +35,32 @@ export async function cutIntoClips(
   if (!Number.isFinite(totalDuration) || totalDuration <= 0) {
     throw new Error("Video duration could not be detected.");
   }
+
+  const videoTrack = await metadataInput.getPrimaryVideoTrack();
+
+  if (!videoTrack) {
+    throw new Error("No video track found.");
+  }
+
+  const originalWidth = await videoTrack.getDisplayWidth();
+  const originalHeight = await videoTrack.getDisplayHeight();
+
+  if (!originalWidth || !originalHeight) {
+    throw new Error("Video resolution could not be detected.");
+  }
+
+  const longEdge = Math.max(originalWidth, originalHeight);
+  const shortEdge = Math.min(originalWidth, originalHeight);
+
+  const is4K = longEdge >= 3840 && shortEdge >= 2160;
+
+  const resolutionInfo = {
+    width: originalWidth,
+    height: originalHeight,
+    label: `${originalWidth}x${originalHeight}`,
+    is4K,
+    quality: is4K ? "4K or higher" : "Original resolution"
+  };
 
   const totalClips = Math.ceil(totalDuration / clipDuration);
 
@@ -60,7 +87,14 @@ export async function cutIntoClips(
       input,
       output,
       tracks: "primary",
-      trim: { start, end }
+      trim: { start, end },
+
+      // Keep the original display dimensions.
+      // No artificial 4K upscaling.
+      video: {
+        width: originalWidth,
+        height: originalHeight
+      }
     });
 
     if (!conversion.isValid) {
@@ -76,7 +110,8 @@ export async function cutIntoClips(
           totalClips,
           progress: value,
           overallProgress:
-            ((index + value) / totalClips) * 100
+            ((index + value) / totalClips) * 100,
+          resolution: resolutionInfo
         });
       }
     };
@@ -99,13 +134,15 @@ export async function cutIntoClips(
         index: index + 1,
         start,
         end,
-        totalClips
+        totalClips,
+        resolution: resolutionInfo
       });
     }
   }
 
   return {
     totalClips,
-    completed: true
+    completed: true,
+    resolution: resolutionInfo
   };
 }
