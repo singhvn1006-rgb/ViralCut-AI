@@ -40,6 +40,39 @@ a{color:#70b5ff}
 <video id="preview" controls playsinline></video>
 <p id="duration">Video duration: --</p>
 </div>
+ <div class="card">
+  <h3>3. Text Overlay</h3>
+
+  <label>Enter Text</label>
+  <input
+    id="overlayText"
+    type="text"
+    placeholder="Write your video text..."
+  >
+
+  <label>Text Color</label>
+  <input
+    id="textColor"
+    type="color"
+    value="#ffffff"
+  >
+
+  <label>Font Size</label>
+  <input
+    id="textSize"
+    type="number"
+    min="12"
+    max="100"
+    value="32"
+  >
+
+  <label>Text Position</label>
+  <select id="textPosition">
+    <option value="top">Top</option>
+    <option value="center">Center</option>
+    <option value="bottom" selected>Bottom</option>
+  </select>
+</div>
 
 <div class="card">
 <h3>2. Select Video Portion</h3>
