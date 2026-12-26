@@ -1,0 +1,90 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #090d18;
+  --panel: #151d30;
+  --border: #293650;
+  --text: #f5f7ff;
+  --muted: #aebbd2;
+  --primary: #7657ff;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.card {
+  padding: 18px;
+  margin: 18px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+button,
+.primary-button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondary-button {
+  background: #26334b;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+video {
+  width: 100%;
+  border-radius: 12px;
+  background: #000;
+}
+
+.status {
+  padding: 14px;
+  border-radius: 10px;
+  background: #302a19;
+  color: #ffdf91;
+}
