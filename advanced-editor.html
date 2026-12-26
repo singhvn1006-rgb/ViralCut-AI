@@ -154,6 +154,63 @@ preview.addEventListener("loadedmetadata",()=>{
  status.textContent="Video ready for editing.";
 });
 
+subtitleBtn.addEventListener("click", async () => {
+  if (!sourceFile) {
+    subtitleStatus.textContent = "Please upload a video first.";
+    return;
+  }
+
+  subtitleBtn.disabled = true;
+  subtitleList.innerHTML = "";
+  subtitleStatus.textContent = "Starting AI subtitle generation...";
+
+  try {
+    const subtitles = await generateSubtitles(
+      sourceFile,
+      message => {
+        subtitleStatus.textContent = message;
+      }
+    );
+
+    if (!subtitles || subtitles.length === 0) {
+      subtitleStatus.textContent = "No speech subtitles detected.";
+      return;
+    }
+
+    subtitles.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "card";
+
+      const time = document.createElement("p");
+      time.textContent =
+        item.start.toFixed(2) + "s - " +
+        item.end.toFixed(2) + "s";
+
+      const caption = document.createElement("p");
+      caption.textContent = item.text;
+
+      row.appendChild(time);
+      row.appendChild(caption);
+
+      row.addEventListener("click", () => {
+        preview.currentTime = item.start;
+        preview.play();
+      });
+
+      subtitleList.appendChild(row);
+    });
+
+    subtitleStatus.textContent =
+      "Subtitles generated: " + subtitles.length;
+
+  } catch (error) {
+    subtitleStatus.textContent =
+      "Subtitle error: " + error.message;
+  } finally {
+    subtitleBtn.disabled = false;
+  }
+});
+
 previewBtn.addEventListener("click",()=>{
  const start=Number(startInput.value);
  const end=Number(endInput.value);
