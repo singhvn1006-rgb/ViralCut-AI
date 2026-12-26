@@ -56,17 +56,67 @@ export async function exportSelectedMoments(file,moments,onProgress,onClip,optio
 const selectedRatio = options.aspectRatio || "original";
 const preset = presets[selectedRatio];
 
+let overlayCanvas = null;
+let overlayCtx = null;
+
+const overlay = options.overlay || {};
+
 const conversion = await Conversion.init({
   input,
   output,
   tracks: "primary",
   trim: { start, end },
-  video: preset ? {
-    width: preset.width,
-    height: preset.height,
-    fit: options.fit || "cover",
+
+  video: (preset || overlay.text) ? {
+    ...(preset ? {
+      width: preset.width,
+      height: preset.height,
+      fit: options.fit || "cover"
+    } : {}),
+
     forceTranscode: true,
-    hardwareAcceleration: "prefer-hardware"
+    hardwareAcceleration: "prefer-hardware",
+
+    process: overlay.text ? (sample) => {
+      const width = sample.displayWidth;
+      const height = sample.displayHeight;
+
+      if (!overlayCanvas) {
+        overlayCanvas = new OffscreenCanvas(width, height);
+        overlayCtx = overlayCanvas.getContext("2d");
+      }
+
+      overlayCtx.clearRect(0, 0, width, height);
+      sample.draw(overlayCtx, 0, 0);
+
+      const size = Number(overlay.fontSize) || 32;
+      const margin = size * 1.5;
+
+      let y = height - margin;
+
+      if (overlay.position === "top") {
+        y = margin;
+      } else if (overlay.position === "center") {
+        y = height / 2;
+      }
+
+      overlayCtx.font = `bold ${size}px Arial`;
+      overlayCtx.textAlign = "center";
+      overlayCtx.textBaseline = "middle";
+      overlayCtx.fillStyle = overlay.color || "#ffffff";
+      overlayCtx.shadowColor = "#000000";
+      overlayCtx.shadowBlur = 5;
+
+      overlayCtx.fillText(
+        overlay.text,
+        width / 2,
+        y,
+        width * 0.9
+      );
+
+      return overlayCanvas;
+    } : undefined
+
   } : undefined
 });
 
