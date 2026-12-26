@@ -189,6 +189,7 @@ subtitleBtn.addEventListener("click", async () => {
         subtitleStatus.textContent = message;
       }
     );
+    activeSubtitles = subtitles;
 
     if (!subtitles || subtitles.length === 0) {
       subtitleStatus.textContent = "No speech subtitles detected.";
