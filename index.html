@@ -1,482 +1,158 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d18">
 <title>ViralCut AI</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#090d18;
-  color:#f5f7ff;
-  font-family:Arial,sans-serif;
-}
-main{
-  max-width:760px;
-  margin:auto;
-  padding:22px 16px 50px;
-}
-header{text-align:center;margin-bottom:25px}
-.logo{font-size:38px}
-h1{margin:8px 0;color:#7c9cff;font-size:30px}
-.subtitle{color:#aab4ce;font-size:14px}
-.card{
-  background:#131c2e;
-  border:1px solid #263653;
-  border-radius:16px;
-  padding:18px;
-  margin-bottom:17px;
-}
-h2{font-size:18px;margin:0 0 14px}
-button,.download{
-  display:inline-block;
-  border:0;
-  border-radius:10px;
-  padding:13px 18px;
-  background:#5478ff;
-  color:white;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-  text-decoration:none;
-}
-button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#263653}
-.upload{
-  border:2px dashed #52658c;
-  border-radius:14px;
-  padding:24px 12px;
-  text-align:center;
-}
-.upload button{margin:12px 0}
-.info,.status{
-  color:#b6c2dd;
-  font-size:13px;
-  overflow-wrap:anywhere;
-}
-video{
-  width:100%;
-  max-height:320px;
-  background:#000;
-  border-radius:10px;
-  margin-top:14px;
-}
-label{display:block;margin:12px 0 7px;color:#cbd5ed}
-input[type=number]{
-  width:100%;
-  padding:12px;
-  border-radius:9px;
-  border:1px solid #52658c;
-  background:#090d18;
-  color:white;
-  font-size:16px;
-}
-.progress{
-  width:100%;
-  height:12px;
-  background:#263653;
-  border-radius:20px;
-  overflow:hidden;
-  margin:12px 0;
-}
-#progressBar{
-  width:0%;
-  height:100%;
-  background:#54d6a0;
-  transition:width .2s;
-}
-#outputs a{
-  display:block;
-  margin:10px 0;
-}
-.note{font-size:12px;color:#9eabc7;line-height:1.6}
-.status{margin-top:12px;line-height:1.6}
-footer{text-align:center;color:#71809e;font-size:12px;margin-top:25px}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
+main{max-width:700px;margin:auto;padding:24px 16px}
+header{text-align:center;padding:25px 0}
+.logo{font-size:42px}
+h1{color:#8297ff;margin:10px 0}
+p{color:#aab6d0;line-height:1.6}
+.card{background:#131e32;border:1px solid #2b3b5b;border-radius:16px;padding:20px;margin:16px 0}
+button{background:#596fff;color:white;border:0;border-radius:10px;padding:15px 20px;font-size:16px;font-weight:bold;width:100%;margin-top:12px}
+button:disabled{opacity:.5}
+input{display:none}
+video{width:100%;margin-top:15px;border-radius:12px;background:#000}
+.info{font-size:14px;color:#aab6d0;overflow-wrap:anywhere}
+#details{display:none}
 </style>
 </head>
-
 <body>
 <main>
-
 <header>
-  <div class="logo">🎬</div>
-  <h1>ViralCut AI</h1>
-  <div class="subtitle">Turn long videos into short clips</div>
+<div class="logo">🎬</div>
+<h1>ViralCut AI</h1>
+<p>Turn long videos into amazing short clips</p>
 </header>
 
 <section class="card">
-  <h2>1. Choose your video</h2>
-
-  <div class="upload">
-    <div style="font-size:32px">📹</div>
-    <button type="button" id="chooseBtn">Choose Video</button>
-    <input
-      type="file"
-      id="videoFile"
-      accept="video/*,.mp4,.mov,.mkv,.webm,.avi"
-      style="display:none">
-    <div class="info" id="fileInfo">No video selected.</div>
-  </div>
-
-  <video id="sourcePreview" controls hidden></video>
+<h2>Select Your Video</h2>
+<p>MP4 and 4K video support</p>
+<button id="chooseBtn">Choose Video</button>
+<input id="videoFile" type="file" accept="video/mp4,video/*">
+<div id="fileInfo" class="info">No video selected</div>
+<video id="preview" controls hidden></video>
 </section>
 
-<section class="card">
-  <h2>2. Clip settings</h2>
-
-  <label for="clipDuration">Each clip duration (seconds)</label>
-  <input
-    type="number"
-    id="clipDuration"
-    min="5"
-    max="600"
-    value="30">
-
-  <p class="note">
-    Example: If you choose 30 seconds, the app will create clips
-    of approximately 30 seconds each.
-  </p>
+<section class="card" id="details">
+<h2>Video Information</h2>
+<p id="videoName"></p>
+<p id="videoSize"></p>
+<p id="videoDuration"></p>
+<p id="videoResolution"></p>
+<button id="continueBtn">Continue to Editor →</button>
 </section>
 
-<section class="card">
-  <h2>3. Video engine</h2>
-
-  <button type="button" id="loadBtn">Load Video Engine</button>
-  <div class="status" id="engineStatus">Engine not loaded.</div>
-</section>
-
-<section class="card">
-  <h2>4. Create clips</h2>
-
-  <button type="button" id="cutBtn" disabled>Start Cutting</button>
-
-  <div class="progress">
-    <div id="progressBar"></div>
-  </div>
-
-  <div class="status" id="statusText">Ready.</div>
-</section>
-
-<section class="card">
-  <h2>5. Your clips</h2>
-  <div id="outputs" class="info">Your clips will appear here.</div>
-</section>
-
-<section class="card">
-  <h2>Important information</h2>
-  <p class="note">
-    Video processing happens in your browser. Your selected video
-    is not uploaded to our server by this page. The first engine
-    download is approximately 31 MB. Large videos may need more
-    RAM and free storage. Keep this page open while processing.
-  </p>
-</section>
-
-<footer>ViralCut AI · Browser Video Clipper</footer>
-
+<p class="info" style="text-align:center">
+Your video stays on your device. It is not uploaded to a server by this page.
+</p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-
 <script>
-const picker = document.getElementById('videoFile');
-const chooseBtn = document.getElementById('chooseBtn');
-const fileInfo = document.getElementById('fileInfo');
-const sourcePreview = document.getElementById('sourcePreview');
-const loadBtn = document.getElementById('loadBtn');
-const cutBtn = document.getElementById('cutBtn');
-const engineStatus = document.getElementById('engineStatus');
-const statusText = document.getElementById('statusText');
-const progressBar = document.getElementById('progressBar');
-const outputs = document.getElementById('outputs');
-const clipDuration = document.getElementById('clipDuration');
+const picker=document.getElementById('videoFile');
+const chooseBtn=document.getElementById('chooseBtn');
+const preview=document.getElementById('preview');
+const fileInfo=document.getElementById('fileInfo');
+const details=document.getElementById('details');
+const continueBtn=document.getElementById('continueBtn');
 
-let selectedFile = null;
-let previewURL = null;
-let ffmpeg = null;
-let engineLoaded = false;
-let processing = false;
-let outputURLs = [];
+let selectedFile=null;
+let previewURL=null;
 
 function formatSize(bytes){
-  if(bytes < 1024*1024){
-    return (bytes/1024).toFixed(1)+' KB';
-  }
-  return (bytes/(1024*1024)).toFixed(2)+' MB';
+ return bytes>=1048576
+ ?(bytes/1048576).toFixed(2)+' MB'
+ :(bytes/1024).toFixed(1)+' KB';
 }
 
-function cleanOutputs(){
-  outputURLs.forEach(url=>URL.revokeObjectURL(url));
-  outputURLs = [];
-  outputs.innerHTML = 'Your clips will appear here.';
-}
-
-chooseBtn.addEventListener('click',()=>{
-  picker.click();
-});
+chooseBtn.addEventListener('click',()=>picker.click());
 
 picker.addEventListener('change',()=>{
-  const file = picker.files && picker.files[0];
+ const file=picker.files?.[0];
+ if(!file)return;
 
-  if(!file){
-    fileInfo.textContent = 'No video selected.';
-    return;
-  }
+ if(file.type!=='video/mp4' &&
+ !/\.(mp4|m4v)$/i.test(file.name)){
+  fileInfo.textContent='Please select an MP4 video.';
+  return;
+ }
 
-  if(!file.type.startsWith('video/') &&
-     !/\.(mp4|mov|mkv|webm|avi)$/i.test(file.name)){
-    fileInfo.textContent = 'Please select a valid video.';
-    return;
-  }
+ selectedFile=file;
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(file);
 
-  selectedFile = file;
+ preview.src=previewURL;
+ preview.hidden=false;
+ details.style.display='block';
+ fileInfo.textContent='Video selected successfully';
 
-  if(previewURL){
-    URL.revokeObjectURL(previewURL);
-  }
+ document.getElementById('videoName').textContent='Name: '+file.name;
+ document.getElementById('videoSize').textContent='Size: '+formatSize(file.size);
 
-  previewURL = URL.createObjectURL(file);
-  sourcePreview.src = previewURL;
-  sourcePreview.hidden = false;
+ const video=document.createElement('video');
+ video.preload='metadata';
+ video.onloadedmetadata=()=>{
+  document.getElementById('videoDuration').textContent=
+   'Duration: '+Math.floor(video.duration/60)+' min '+Math.floor(video.duration%60)+' sec';
 
-  fileInfo.textContent =
-    file.name+' · '+formatSize(file.size);
-
-  cutBtn.disabled = !engineLoaded || processing;
-  statusText.textContent = 'Video selected successfully.';
-  cleanOutputs();
+  document.getElementById('videoResolution').textContent=
+   'Resolution: '+video.videoWidth+' × '+video.videoHeight;
+  URL.revokeObjectURL(video.src);
+ };
+ video.onerror=()=>{
+  document.getElementById('videoDuration').textContent='Duration: unavailable';
+ };
+ video.src=URL.createObjectURL(file);
 });
 
-async function makeBlobURL(url,type){
-  const response = await fetch(url);
+continueBtn.addEventListener('click',async()=>{
+ if(!selectedFile)return;
 
-  if(!response.ok){
-    throw new Error('Could not download engine file: '+url);
-  }
+ continueBtn.disabled=true;
+ continueBtn.textContent='Saving video...';
 
-  const blob = await response.blob();
-  return URL.createObjectURL(new Blob([blob],{type}));
-}
+ try{
+  const request=indexedDB.open('ViralCutAI',1);
 
-loadBtn.addEventListener('click',async()=>{
-  if(engineLoaded || processing) return;
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('videos')){
+    db.createObjectStore('videos');
+   }
+  };
 
-  try{
-    loadBtn.disabled = true;
-    engineStatus.textContent = 'Loading engine files... Please wait.';
-    statusText.textContent = 'Downloading video engine...';
+  request.onsuccess=()=>{
+   const db=request.result;
+   const tx=db.transaction('videos','readwrite');
+   tx.objectStore('videos').put(selectedFile,'sourceVideo');
 
-    if(!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg){
-      throw new Error('FFmpeg library could not load. Refresh the page and try again.');
-    }
+   tx.oncomplete=()=>{
+    window.location.href='editor.html';
+   };
 
-    const base =
-      'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+   tx.onerror=()=>{
+    alert('Could not save video. Check device storage.');
+    continueBtn.disabled=false;
+    continueBtn.textContent='Continue to Editor →';
+   };
+  };
 
-    const workerBase =
-      'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
+  request.onerror=()=>{
+   throw new Error('Storage unavailable');
+  };
 
-    const coreURL = await makeBlobURL(
-      base+'/ffmpeg-core.js',
-      'text/javascript'
-    );
-
-    const wasmURL = await makeBlobURL(
-      base+'/ffmpeg-core.wasm',
-      'application/wasm'
-    );
-
-    const workerURL = await makeBlobURL(
-      workerBase+'/43.ffmpeg.js',
-      'text/javascript'
-    );
-
-    ffmpeg = new window.FFmpegWASM.FFmpeg();
-
-    ffmpeg.on('log',({message})=>{
-      if(message){
-        statusText.textContent = message.slice(-180);
-      }
-    });
-
-    ffmpeg.on('progress',({progress})=>{
-      if(Number.isFinite(progress)){
-        const percent = Math.max(
-          0,
-          Math.min(100,Math.round(progress*100))
-        );
-        progressBar.style.width = percent+'%';
-      }
-    });
-
-    await ffmpeg.load({
-      coreURL:coreURL,
-      wasmURL:wasmURL,
-      classWorkerURL:workerURL
-    });
-
-    engineLoaded = true;
-    engineStatus.textContent = 'Video engine loaded successfully.';
-    statusText.textContent = 'Engine ready. Choose a video.';
-    cutBtn.disabled = !selectedFile;
-
-  }catch(error){
-    console.error(error);
-    engineStatus.textContent = 'Engine loading failed: '+error.message;
-    statusText.textContent = 'Please refresh and try again.';
-    loadBtn.disabled = false;
-  }
-});
-
-cutBtn.addEventListener('click',async()=>{
-  if(!selectedFile || !engineLoaded || processing) return;
-
-  const seconds = Number(clipDuration.value);
-
-  if(!Number.isFinite(seconds) || seconds < 5 || seconds > 600){
-    alert('Please enter a clip duration between 5 and 600 seconds.');
-    return;
-  }
-
-  processing = true;
-  cutBtn.disabled = true;
-  chooseBtn.disabled = true;
-  loadBtn.disabled = true;
-  progressBar.style.width = '0%';
-  cleanOutputs();
-
-  const extension =
-    (selectedFile.name.split('.').pop() || 'mp4')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g,'');
-
-  const inputName = 'input.'+extension;
-
-  try{
-    statusText.textContent = 'Reading video file...';
-
-    const fileBuffer = await selectedFile.arrayBuffer();
-    const fileData = new Uint8Array(fileBuffer);
-
-    await ffmpeg.writeFile(inputName,fileData);
-
-    const duration = await getVideoDuration();
-
-    if(!Number.isFinite(duration) || duration <= 0){
-      throw new Error('Could not read video duration. Try an MP4 video.');
-    }
-
-    const totalClips = Math.ceil(duration/seconds);
-
-    statusText.textContent =
-      'Creating '+totalClips+' clips...';
-
-    outputs.innerHTML = '';
-
-    for(let i=0;i<totalClips;i++){
-      const start = i*seconds;
-      const length = Math.min(seconds,duration-start);
-      const outputName = 'clip_'+(i+1)+'.mp4';
-
-      statusText.textContent =
-        'Creating clip '+(i+1)+' of '+totalClips+'...';
-
-      progressBar.style.width =
-        Math.round((i/totalClips)*100)+'%';
-
-      await ffmpeg.exec([
-        '-ss',String(start),
-        '-i',inputName,
-        '-t',String(length),
-        '-map','0:v:0',
-        '-map','0:a?',
-        '-c:v','libx264',
-        '-preset','ultrafast',
-        '-crf','28',
-        '-c:a','aac',
-        '-b:a','128k',
-        '-movflags','+faststart',
-        outputName
-      ]);
-
-      const outputData = await ffmpeg.readFile(outputName);
-
-      const blob = new Blob([outputData],{
-        type:'video/mp4'
-      });
-
-      const url = URL.createObjectURL(blob);
-      outputURLs.push(url);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = outputName;
-      link.className = 'download';
-      link.textContent =
-        '⬇ Download Clip '+(i+1)+' ('+formatSize(blob.size)+')';
-
-      outputs.appendChild(link);
-
-      await ffmpeg.deleteFile(outputName);
-
-      progressBar.style.width =
-        Math.round(((i+1)/totalClips)*100)+'%';
-    }
-
-    await ffmpeg.deleteFile(inputName);
-
-    statusText.textContent =
-      'Finished! '+totalClips+' clips created successfully.';
-
-  }catch(error){
-    console.error(error);
-    statusText.textContent =
-      'Processing failed: '+error.message+
-      '. Try a smaller MP4 video.';
-  }finally{
-    processing = false;
-    cutBtn.disabled = !selectedFile || !engineLoaded;
-    chooseBtn.disabled = false;
-    loadBtn.disabled = engineLoaded;
-  }
-});
-
-function getVideoDuration(){
-  return new Promise((resolve,reject)=>{
-    const video = document.createElement('video');
-    const url = URL.createObjectURL(selectedFile);
-
-    video.preload = 'metadata';
-
-    video.onloadedmetadata = ()=>{
-      const duration = video.duration;
-      URL.revokeObjectURL(url);
-      resolve(duration);
-    };
-
-    video.onerror = ()=>{
-      URL.revokeObjectURL(url);
-      reject(new Error('Video metadata could not be read.'));
-    };
-
-    video.src = url;
-  });
-}
-
-window.addEventListener('beforeunload',()=>{
-  if(previewURL) URL.revokeObjectURL(previewURL);
-  outputURLs.forEach(url=>URL.revokeObjectURL(url));
+ }catch(error){
+  alert('Video could not be saved: '+error.message);
+  continueBtn.disabled=false;
+  continueBtn.textContent='Continue to Editor →';
+ }
 });
 </script>
-
 </body>
 </html>
- 
- 
-  
-   
- 
-  
