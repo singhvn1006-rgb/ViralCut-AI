@@ -6,54 +6,125 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d18">
 <title>ViralCut AI - Results</title>
+<link rel="stylesheet" href="style.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif;padding:20px}
-main{max-width:760px;margin:auto}
-h1{font-size:28px}
-.card{background:#151d30;border:1px solid #293650;border-radius:16px;padding:18px;margin:18px 0}
-p{color:#aebbd2;line-height:1.6}
-button,a{display:block;width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#7657ff;color:white;font-weight:bold;text-align:center;text-decoration:none;font-size:15px}
-.secondary{background:#26334b}
-.status{padding:14px;background:#302a19;border-radius:10px;color:#ffdf91}
+.clip-card{margin:18px 0;padding:15px;background:#151d30;border:1px solid #293650;border-radius:14px}
+.clip-card video{width:100%;margin-top:10px}
+.download{display:block;padding:13px;margin-top:10px;background:#7657ff;color:white;text-align:center;text-decoration:none;border-radius:10px;font-weight:bold}
 </style>
 </head>
 <body>
 <main>
 <h1>ViralCut AI</h1>
-<p>Your video results</p>
+<p>Your generated video clips</p>
 
 <div class="card">
 <h2>Processing Results</h2>
-<div class="status" id="status">
-No processed clips available yet.
-</div>
-<p id="details">Your selected video and clip settings will be shown here.</p>
+<p id="status">Loading your clips...</p>
+<div id="clips"></div>
 </div>
 
-<div class="card">
-<h3>Next Step</h3>
-<p>The video cutting engine is not connected yet. Once it is connected, your generated clips will appear here with preview and download options.</p>
-</div>
-
-<a href="index.html">Back to Home</a>
-<a class="secondary" href="editor.html">Edit Video Settings</a>
+<a class="primary-button secondary-button" href="index.html">Back to Home</a>
+<a class="primary-button secondary-button" href="editor.html">Edit Again</a>
 </main>
 
 <script>
-const status = document.getElementById("status");
-const details = document.getElementById("details");
+const statusBox = document.getElementById("status");
+const clipsBox = document.getElementById("clips");
+const objectURLs = [];
 
-try {
-const settings = JSON.parse(sessionStorage.getItem("clipSettings") || "null");
-if(settings){
-details.textContent =
-"Selected clip duration: " + (settings.duration || "Not set") +
-" seconds. Quality: " + (settings.quality || "Default") + ".";
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("ViralCutAI", 1);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
 }
-} catch(error) {
-details.textContent = "Video settings could not be loaded.";
+
+async function loadClips() {
+  try {
+    const db = await openDB();
+
+    const clips = await new Promise((resolve, reject) => {
+      const tx = db.transaction("videos", "readonly");
+      const store = tx.objectStore("videos");
+      const keysRequest = store.getAllKeys();
+      const valuesRequest = store.getAll();
+
+      tx.oncomplete = () => {
+        const results = [];
+
+        keysRequest.result.forEach((key, index) => {
+          if (String(key).startsWith("clip_")) {
+            results.push({
+              key,
+              blob: valuesRequest.result[index]
+            });
+          }
+        });
+
+        resolve(results);
+      };
+
+      tx.onerror = () => reject(tx.error);
+    });
+
+    db.close();
+
+    clips.sort((a, b) =>
+      Number(String(a.key).replace("clip_", "")) -
+      Number(String(b.key).replace("clip_", ""))
+    );
+
+    if (!clips.length) {
+      statusBox.textContent =
+        "No clips found. Please process a video first.";
+      return;
+    }
+
+    statusBox.textContent =
+      clips.length + " video clips available.";
+
+    clips.forEach((clip, index) => {
+      if (!(clip.blob instanceof Blob) || !clip.blob.size) return;
+
+      const url = URL.createObjectURL(clip.blob);
+      objectURLs.push(url);
+
+      const card = document.createElement("div");
+      card.className = "clip-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Clip " + (index + 1);
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.preload = "metadata";
+      video.src = url;
+
+      const download = document.createElement("a");
+      download.className = "download";
+      download.href = url;
+      download.download = "ViralCut-Clip-" + (index + 1) + ".mp4";
+      download.textContent = "Download Clip " + (index + 1);
+
+      card.appendChild(heading);
+      card.appendChild(video);
+      card.appendChild(download);
+      clipsBox.appendChild(card);
+    });
+
+  } catch (error) {
+    statusBox.textContent =
+      "Could not load clips: " + error.message;
+  }
 }
+
+window.addEventListener("beforeunload", () => {
+  objectURLs.forEach(url => URL.revokeObjectURL(url));
+});
+
+loadClips();
 </script>
 </body>
 </html>
