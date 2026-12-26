@@ -95,7 +95,7 @@ small{color:#9ba8c2}
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js></script>
 
 <script>
 const loadBtn=document.getElementById('loadBtn');
@@ -178,7 +178,7 @@ loadBtn.addEventListener('click',async()=>{
 
   coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
   wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-  workerURL=await toBlobURL(workerBase+'/814.ffmpeg.js','text/javascript');
+  workerURL=await toBlobURL(workerBase+'/43.ffmpeg.js','text/javascript');
 
   ffmpeg=new FFmpegWASM.FFmpeg();
 
