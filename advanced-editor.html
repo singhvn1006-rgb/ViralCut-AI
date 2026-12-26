@@ -6,27 +6,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ViralCut AI - Advanced Editor</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#090d18;color:#f5f7ff;
- font-family:Arial,sans-serif;padding:18px
+.video-wrap{
+  position:relative;
+  width:100%;
 }
-main{max-width:760px;margin:auto}
-h1{color:#62a5ff}
-.card{
- background:#151d2d;padding:16px;
- border-radius:14px;margin:15px 0
+
+.video-wrap video{
+  display:block;
+  width:100%;
 }
-input,button{
- width:100%;padding:13px;margin:8px 0;
- border-radius:9px;border:1px solid #39445c;
- background:#202b40;color:white
+
+#subtitleOverlay{
+  position:absolute;
+  left:5%;
+  width:90%;
+  bottom:12%;
+  text-align:center;
+  color:white;
+  font-size:24px;
+  font-weight:bold;
+  text-shadow:2px 2px 4px black;
+  pointer-events:none;
+  z-index:5;
 }
-button{background:#2477ed;border:0;font-weight:bold}
-video{width:100%;margin-top:12px;border-radius:10px}
-small{color:#aebbd0}
-#status{color:#70d99b;overflow-wrap:anywhere}
-a{color:#70b5ff}
 </style>
 </head>
 <body>
@@ -128,6 +130,19 @@ const downloads=document.getElementById("downloads");
 const subtitleBtn=document.getElementById("subtitleBtn");
 const subtitleStatus=document.getElementById("subtitleStatus");
 const subtitleList=document.getElementById("subtitleList");
+ const subtitleOverlay =
+document.getElementById("subtitleOverlay");
+
+let activeSubtitles = [];
+
+preview.addEventListener("timeupdate", () => {
+  const current = activeSubtitles.find(item =>
+    preview.currentTime >= item.start &&
+    preview.currentTime <= item.end
+  );
+
+  subtitleOverlay.textContent = current ? current.text : "";
+});
 let sourceFile=null;
 let videoDuration=0;
 let videoURL=null;
