@@ -72,7 +72,14 @@ function showClip(blob, index) {
 }
 
 videoInput.addEventListener("change", (event) => {
-  const file = event.target.files?.[0];
+  const file = event.currentTarget.files?.item(0);
+
+  console.log("Selected video:", file);
+
+  if (!file) {
+    setStatus("No video selected. Please try again.");
+    return;
+  }
 
   if (!file) return;
 
