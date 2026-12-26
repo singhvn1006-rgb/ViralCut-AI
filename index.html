@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,68 +7,199 @@
 <meta name="theme-color" content="#090d18">
 <title>ViralCut AI</title>
 <style>
-:root{--bg:#090d18;--panel:#121a2b;--panel2:#19243a;--text:#f4f7ff;--muted:#9ba8c2;--accent:#8b5cf6;--cyan:#22d3ee;--line:#293550}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2450 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:850px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.5px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-size:21px}
-.pill{border:1px solid #3b4770;background:#171f39;color:#c9d3ff;border-radius:99px;padding:6px 11px;font-size:12px}
-h1{font-size:clamp(28px,7vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-1.2px}h1 span{background:linear-gradient(90deg,#a78bfa,#67e8f9);-webkit-background-clip:text;color:transparent}
-.sub{color:var(--muted);margin:0 0 23px;max-width:620px}.panel{background:linear-gradient(160deg,#151e32,#101727);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 14px 40px #0003}
-.panel h2{font-size:17px;margin:0 0 13px}.drop{border:1.5px dashed #59658b;border-radius:16px;padding:25px 14px;text-align:center;background:#0c1322}
-.uploadicon{font-size:32px;margin-bottom:5px}.drop strong{display:block;font-size:16px}.hint{color:var(--muted);font-size:12px;margin-top:6px}
-input[type=file]{display:none}.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:12px;padding:12px 17px;font-weight:700;background:linear-gradient(100deg,var(--accent),#536dff);color:white;cursor:pointer;margin-top:14px}
-.fileinfo{font-size:13px;color:#a5f3fc;margin-top:10px;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
-select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1424;color:var(--text);font:inherit}
-.note{font-size:12px;color:var(--muted);margin:10px 0 0}.featuregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.feature{background:#0d1525;border:1px solid var(--line);border-radius:13px;padding:12px}.feature b{display:block;font-size:13px}.feature small{color:var(--muted)}
-footer{text-align:center;color:#77839e;font-size:12px;margin-top:24px}
-@media(max-width:480px){.grid,.featuregrid{grid-template-columns:1fr}.panel{padding:15px}.top{margin-bottom:23px}}
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
+main{max-width:750px;margin:auto;padding:20px 15px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.logo{background:linear-gradient(135deg,#8b5cf6,#22d3ee);padding:13px;border-radius:13px;font-size:22px}
+h1{font-size:24px;margin:0}
+.tag{color:#22d3ee;font-size:12px}
+p{color:#aab5cb;line-height:1.5}
+.card{background:#141e30;border:1px solid #2a3853;border-radius:17px;padding:17px;margin:15px 0}
+h2{font-size:18px;margin:0 0 13px}
+.upload{border:2px dashed #59658b;border-radius:13px;padding:25px 12px;text-align:center}
+input[type=file]{display:none}
+button,.choose{background:linear-gradient(100deg,#8b5cf6,#536dff);color:white;border:0;padding:12px 17px;border-radius:10px;font-weight:bold;cursor:pointer;display:inline-block;margin-top:12px}
+button:disabled{opacity:.5}
+video{width:100%;max-height:300px;margin-top:15px;border-radius:12px;background:#000}
+.info{font-size:13px;color:#22d3ee;overflow-wrap:anywhere}
+.track{height:12px;background:#27334a;border-radius:20px;overflow:hidden;margin:15px 0}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22d3ee);transition:width .15s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0c1423;padding:12px;border-radius:10px}
+.stat small{color:#9ba8c2;display:block}
+.stat strong{font-size:17px}
+.note{font-size:12px;color:#9ba8c2}
+#status{white-space:pre-wrap}
 </style>
 </head>
 <body>
-<main class="wrap">
-<header class="top"><div class="brand"><div class="logo">▶</div>ViralCut AI</div><div class="pill">PHASE 1 · DESIGN</div></header>
-<section><h1>Turn long videos into <span>viral moments.</span></h1><p class="sub">Upload a video, choose your format and prepare it for AI-powered clipping. Built for creators on mobile.</p></section>
-<section class="panel">
-<h2>1. Add your video</h2>
-<div class="drop"><div class="uploadicon">🎬</div><strong>Choose a video from your phone</strong><div class="hint">Select a video file to preview it here. Only use videos you own or have permission to edit.</div><label class="btn" for="videoFile">Choose video</label><input id="videoFile" type="file" accept="video/*"><div class="fileinfo" id="fileInfo"></div></div>
-<video id="preview" controls playsinline style="display:none;width:100%;max-height:320px;border-radius:13px;margin-top:14px;background:#000"></video>
-</section>
-<section class="panel">
-<h2>2. Clip preferences</h2>
-<div class="grid">
-<div class="field"><label for="format">Video format</label><select id="format"><option value="9:16">9:16 · Shorts / Reels / TikTok</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option></select></div>
-<div class="field"><label for="platform">Target platform</label><select id="platform"><option>YouTube Shorts</option><option>Instagram Reels</option><option>TikTok</option><option>Multiple platforms</option></select></div>
-<div class="field"><label for="length">Preferred clip length</label><select id="length"><option>Auto select</option><option>15–30 seconds</option><option>30–45 seconds</option><option>45–60 seconds</option><option>60–90 seconds</option></select></div>
-<div class="field"><label for="language">Subtitle / caption language</label><select id="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+<main>
+<header>
+<div class="logo">▶</div>
+<div>
+<h1>ViralCut AI</h1>
+<div class="tag">PHASE 2 · VIDEO PROCESSING</div>
 </div>
-<p class="note">No fixed app-level source-video duration cap is planned. Very large videos will need chunk-based processing; actual limits depend on your phone, browser storage and available memory.</p>
-<button class="btn" id="prepare">Prepare clipping brief</button><p class="fileinfo" id="status" aria-live="polite"></p>
+</header>
+
+<p>Upload a video and process it in small chunks without loading the entire video into memory at once.</p>
+
+<section class="card">
+<h2>1. Select your video</h2>
+<div class="upload">
+<div style="font-size:32px">🎬</div>
+<strong>Choose a video from your phone</strong>
+<br>
+<label class="choose" for="videoFile">Choose Video</label>
+<input id="videoFile" type="file" accept="video/*">
+<div class="info" id="fileInfo">No video selected</div>
+</div>
+<video id="preview" controls playsinline hidden></video>
 </section>
-<section class="panel"><h2>What ViralCut AI is being built to do</h2><div class="featuregrid">
-<div class="feature">✨ <b>AI moment detection</b><small>Find engaging moments in long videos.</small></div>
-<div class="feature">✂️ <b>Automatic clipping</b><small>Create multiple short clips.</small></div>
-<div class="feature">💬 <b>Smart subtitles</b><small>Generate readable captions.</small></div>
-<div class="feature">📱 <b>Creator formats</b><small>Prepare vertical, square and landscape outputs.</small></div>
-</div></section>
-<footer>ViralCut AI · Early prototype · AI processing is not connected yet.</footer>
+
+<section class="card">
+<h2>2. Video information</h2>
+<div class="grid">
+<div class="stat"><small>File size</small><strong id="size">--</strong></div>
+<div class="stat"><small>Duration</small><strong id="duration">--</strong></div>
+<div class="stat"><small>Chunk size</small><strong>8 MB</strong></div>
+<div class="stat"><small>Chunks</small><strong id="chunks">--</strong></div>
+</div>
+<p class="note">No fixed app-level video duration limit is set. Actual processing capacity depends on your phone, browser, storage and available memory.</p>
+</section>
+
+<section class="card">
+<h2>3. Chunk processing</h2>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="info" id="percent">0%</div>
+<p id="status">Select a video to begin.</p>
+<button id="start" disabled>Start Processing</button>
+<button id="cancel" disabled style="background:#a33">Cancel</button>
+</section>
+
+<section class="card">
+<h2>What this step does</h2>
+<p>✓ Reads the selected video in 8 MB pieces.</p>
+<p>✓ Processes one piece at a time.</p>
+<p>✓ Releases each piece before reading the next.</p>
+<p>✓ Displays progress and allows cancellation.</p>
+<p class="note">This is the file-reading foundation only. It does not cut or export video clips yet. FFmpeg will be added in the next step.</p>
+</section>
 </main>
+
 <script>
-const picker=document.getElementById('videoFile'),preview=document.getElementById('preview'),info=document.getElementById('fileInfo');
-let videoUrl=null;
+const picker=document.getElementById('videoFile');
+const preview=document.getElementById('preview');
+const fileInfo=document.getElementById('fileInfo');
+const start=document.getElementById('start');
+const cancel=document.getElementById('cancel');
+const fill=document.getElementById('fill');
+const percent=document.getElementById('percent');
+const status=document.getElementById('status');
+
+const CHUNK_SIZE=8*1024*1024;
+let selectedFile=null;
+let videoURL=null;
+let cancelled=false;
+let running=false;
+
+function formatBytes(bytes){
+ if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
+ return (bytes/1024/1024).toFixed(2)+' MB';
+}
+
 picker.addEventListener('change',()=>{
- const file=picker.files&&picker.files[0]; if(!file)return;
- if(videoUrl)URL.revokeObjectURL(videoUrl);
- videoUrl=URL.createObjectURL(file);preview.src=videoUrl;preview.style.display='block';
- info.textContent=`Selected: ${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
+ const file=picker.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('video/')){
+  status.textContent='Please select a video file.';
+  return;
+ }
+
+ selectedFile=file;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ preview.src=videoURL;
+ preview.hidden=false;
+
+ const total=Math.ceil(file.size/CHUNK_SIZE);
+ document.getElementById('size').textContent=formatBytes(file.size);
+ document.getElementById('chunks').textContent=total;
+ document.getElementById('duration').textContent='Loading...';
+ fileInfo.textContent=file.name;
+ start.disabled=false;
+ fill.style.width='0%';
+ percent.textContent='0%';
+ status.textContent='Video selected. Ready to process.';
+
+ preview.onloadedmetadata=()=>{
+  const seconds=preview.duration;
+  document.getElementById('duration').textContent=
+   Number.isFinite(seconds)?Math.floor(seconds/60)+'m '+Math.floor(seconds%60)+'s':'Unknown';
+ };
 });
-document.getElementById('prepare').addEventListener('click',()=>{
- const file=picker.files&&picker.files[0];
- if(!file){document.getElementById('status').textContent='Please choose a video first.';return;}
- const brief={file:file.name,format:document.getElementById('format').value,platform:document.getElementById('platform').value,length:document.getElementById('length').value,language:document.getElementById('language').value};
- document.getElementById('status').textContent='Your preferences are ready. AI clipping will be added in a later phase.';
- console.log('ViralCut AI clipping brief:',brief);
+
+start.addEventListener('click',async()=>{
+ if(!selectedFile||running)return;
+
+ running=true;
+ cancelled=false;
+ start.disabled=true;
+ cancel.disabled=false;
+
+ const total=selectedFile.size;
+ let processed=0;
+ const totalChunks=Math.ceil(total/CHUNK_SIZE);
+
+ try{
+  for(let i=0;i<totalChunks;i++){
+   if(cancelled)break;
+
+   const begin=i*CHUNK_SIZE;
+   const end=Math.min(begin+CHUNK_SIZE,total);
+   const chunk=selectedFile.slice(begin,end);
+
+   // Read one small piece at a time.
+   const data=await chunk.arrayBuffer();
+
+   // Confirm the piece was read successfully.
+   if(data.byteLength!==end-begin){
+    throw new Error('Chunk read failed at piece '+(i+1));
+   }
+
+   processed+=data.byteLength;
+
+   // Release this piece before moving to the next.
+   fill.style.width=(processed/total*100)+'%';
+   percent.textContent=Math.floor(processed/total*100)+'%';
+   status.textContent='Reading piece '+(i+1)+' of '+totalChunks+
+    '\nProcessed: '+formatBytes(processed)+' / '+formatBytes(total);
+
+   // Give the browser time to update the screen.
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+
+  if(cancelled){
+   status.textContent='Processing cancelled. You can start again.';
+  }else{
+   fill.style.width='100%';
+   percent.textContent='100%';
+   status.textContent='All '+totalChunks+' pieces were read successfully. Ready for the FFmpeg stage.';
+  }
+ }catch(error){
+  status.textContent='Error: '+error.message;
+ }finally{
+  running=false;
+  start.disabled=false;
+  cancel.disabled=true;
+ }
+});
+
+cancel.addEventListener('click',()=>{
+ cancelled=true;
+ cancel.disabled=true;
 });
 </script>
 </body>
