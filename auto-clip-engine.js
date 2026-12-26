@@ -90,7 +90,7 @@ export async function exportSelectedMoments(
         } : {}),
 
         forceTranscode: true,
-        hardwareAcceleration: "prefer-hardware",
+        hardwareAcceleration: "no-preference",
 
         process: hasOverlay ? (sample) => {
           const width = sample.displayWidth;
