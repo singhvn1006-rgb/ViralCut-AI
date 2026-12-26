@@ -2,371 +2,169 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d18">
-<title>ViralCut AI - All-in-One</title>
-<link rel="manifest" href="manifest.json">
+<title>ViralCut AI</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#080d18;--panel:#121c30;--line:#2b3b59;--text:#f4f7ff;--muted:#aab8d0;--accent:#7657ff;--accent2:#927cff}
-html{scroll-behavior:smooth}
-body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#17213a 0%,var(--bg) 46%);color:var(--text);font-family:Arial,sans-serif}
-main{width:100%;max-width:760px;margin:0 auto}
-header{padding:12px 4px 20px}
-h1{font-size:clamp(27px,6vw,36px);margin:4px 0 8px;color:#a8b5ff}
-header p{font-size:16px;margin:8px 0 14px}
-h2{font-size:clamp(19px,4.5vw,23px);margin:0 0 10px;line-height:1.25}
-p{color:var(--muted);line-height:1.55}
-.card{background:linear-gradient(145deg,rgba(24,36,59,.98),rgba(17,27,46,.98));border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0;box-shadow:0 8px 24px rgba(0,0,0,.16)}
-.step{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;margin-right:7px;border-radius:9px;background:#30285f;color:#d8d0ff;font-size:14px;vertical-align:middle}
-.row{display:flex;gap:11px;flex-wrap:wrap}
-.row>*{flex:1 1 190px;min-width:0}
-button,.btn{display:block;width:100%;min-height:48px;padding:13px 15px;margin-top:11px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.42;cursor:not-allowed}
-.secondary{background:#2a3957}
-input,select{width:100%;min-height:48px;padding:12px;margin-top:7px;border:1px solid #435575;border-radius:11px;background:#0c1424;color:white;font-size:16px}
-input[type=file]{padding:10px;background:#0c1424}
-label{display:block;margin-top:13px;color:#e0e8f8;font-size:14px;font-weight:600}
-video{display:block;width:100%;max-height:44vh;min-height:150px;object-fit:contain;margin-top:12px;border-radius:12px;background:#000}
-.small{font-size:13px;color:var(--muted)}
-.status{padding:13px;border-radius:11px;background:#202e49;color:#dce6f8;overflow-wrap:anywhere;margin:12px 0}
-progress{width:100%;height:13px;margin-top:12px;accent-color:var(--accent)}
-.scene,.clip{padding:14px;margin:11px 0;border:1px solid #354866;border-radius:13px;background:#0e1729}
-.scene label{display:flex;gap:10px;align-items:center;margin:0}
-.scene input{width:20px;min-height:20px;height:20px;margin:0}
-.download{display:block;color:#b9c4ff;font-weight:700;margin-top:12px;overflow-wrap:anywhere}
-.pill{display:inline-block;padding:7px 11px;border-radius:20px;background:#263653;color:#d5def2;font-size:12px;margin:3px 5px 3px 0}
-hr{border:0;border-top:1px solid var(--line);margin:17px 0}
-.section-note{font-size:14px;margin:4px 0 14px}
-@media(max-width:520px){body{padding:9px}header{padding:9px 4px 14px}.card{padding:15px;margin:12px 0;border-radius:15px}.row{gap:8px}.row>*{flex-basis:100%}button{min-height:50px}video{max-height:38vh}}
+:root{color-scheme:dark;--bg:#080d18;--panel:#121c30;--line:#293957;--text:#f5f7ff;--muted:#aab6d0;--accent:#7657ff;--accent2:#9a83ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px;background:radial-gradient(ellipse at top,#1a2850 0%,var(--bg) 58%);color:var(--text);font-family:Arial,sans-serif}main{max-width:620px;margin:auto}
+header{padding:24px 8px 20px;text-align:center}.logo{width:62px;height:62px;margin:auto;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#7657ff,#3b8cff);font-size:30px;box-shadow:0 12px 35px #5e4bff44}h1{font-size:30px;margin:14px 0 7px;letter-spacing:-.6px}header p,.muted{color:var(--muted);line-height:1.55;margin:0}.tag{display:inline-block;margin-top:12px;padding:6px 11px;border:1px solid #46547a;border-radius:30px;color:#c9c2ff;font-size:12px}
+.card{background:linear-gradient(145deg,#17243b,#101a2d);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #0003}.card h2{font-size:19px;margin:0 0 8px}.card p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 15px}
+button,.button{width:100%;min-height:52px;border:0;border-radius:13px;padding:14px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263653;border:1px solid #405477}.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}input[type=url]{width:100%;min-height:50px;margin:6px 0 10px;padding:13px;border:1px solid #405477;border-radius:12px;background:#0b1424;color:white;font-size:15px}input:focus{outline:2px solid #8b79ff;outline-offset:1px}.divider{display:flex;align-items:center;gap:12px;color:#8291ad;font-size:12px;margin:16px 0}.divider:before,.divider:after{content:"";height:1px;background:#34445f;flex:1}.info{margin-top:13px;padding:12px;border-radius:11px;background:#0c1729;color:#cbd6ec;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.info:empty{display:none}video{width:100%;max-height:36vh;object-fit:contain;border-radius:12px;background:#000;margin-top:14px}#details{display:none}.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.detail{background:#0c1729;border-radius:10px;padding:10px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.detail strong{display:block;color:#fff;font-size:13px;margin-top:4px}.foot{text-align:center;color:#8291a9;font-size:12px;line-height:1.5;padding:12px 18px 24px}
+@media(max-width:420px){body{padding:12px}.card{padding:16px}.details-grid{grid-template-columns:1fr 1fr}h1{font-size:27px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>🎬 ViralCut AI</h1>
-  <p>Upload your video, split it, select the moments you want, and export MP4 clips.</p>
-  <span class="pill">MP4 workflow</span><span class="pill">Manual clip selection</span><span class="pill">9:16 · 16:9 · 1:1</span>
+ <div class="logo">✂️</div>
+ <h1>ViralCut AI</h1>
+ <p>Turn one long video into short, shareable clips.</p>
+ <span class="tag">Simple mode · Made for mobile</span>
 </header>
 
-<section class="card" id="uploadSection">
-  <h2><span class="step">1</span>Upload Video</h2>
-  <p>Select an MP4 video. Your source video is saved locally in this browser so you can continue through the workflow.</p>
-  <input id="videoInput" type="file" accept="video/mp4,.mp4,.m4v">
-  <video id="preview" controls playsinline hidden></video>
-  <p id="videoInfo" class="status">No video selected.</p>
-  <button id="clearVideo" class="secondary" type="button">Clear Saved Video</button>
+<section class="card" aria-labelledby="uploadTitle">
+ <h2 id="uploadTitle">1. Add your video</h2>
+ <p>Choose a video from your phone. Your video stays in this browser and is not uploaded by this page.</p>
+ <button id="chooseBtn" type="button">＋ Choose video</button>
+ <input class="file-input" id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm">
+ <div class="divider">OR IMPORT A DIRECT VIDEO LINK</div>
+ <input id="videoUrl" type="url" inputmode="url" placeholder="Paste a direct MP4 / WebM link">
+ <button id="importUrlBtn" class="secondary" type="button">Import video link</button>
+ <div id="fileInfo" class="info" role="status">No video selected yet.</div>
+ <video id="preview" controls playsinline hidden></video>
 </section>
 
-<section class="card" id="processingSection">
-  <h2><span class="step">2</span>Video Processing</h2>
-  <p>Split the video into shorter MP4 clips. Processing runs one clip at a time to reduce memory pressure.</p>
-  <label for="clipDuration">Clip duration</label>
-  <select id="clipDuration">
-    <option value="15">15 seconds</option><option value="30" selected>30 seconds</option>
-    <option value="45">45 seconds</option><option value="60">60 seconds</option>
-    <option value="90">90 seconds</option><option value="120">120 seconds</option>
-  </select>
-  <div id="resolutionInfo" class="status" style="margin-top:12px">Resolution will be detected when processing starts.</div>
-  <button id="processBtn" disabled>Start Video Processing</button>
-  <progress id="processProgress" value="0" max="100"></progress>
-  <p id="processStatus" class="status">Upload a video to begin.</p>
-  <div id="processedClips"></div>
+<section class="card" id="details">
+ <h2>2. Video is ready</h2>
+ <p>Check your video, then continue to create clips.</p>
+ <div class="details-grid">
+  <div class="detail">File name<strong id="videoName">—</strong></div>
+  <div class="detail">File size<strong id="videoSize">—</strong></div>
+  <div class="detail">Duration<strong id="videoDuration">Reading…</strong></div>
+  <div class="detail">Resolution<strong id="videoResolution">Reading…</strong></div>
+ </div>
+ <button id="continueBtn" type="button">Continue to create clips →</button>
+ <button id="changeBtn" class="secondary" type="button">Choose another video</button>
 </section>
-
-<section class="card" id="manualSection">
-  <h2><span class="step">3</span>Manual Clip Selection</h2>
-  <p>Enter the start and end time of each moment you want to cut from the uploaded video.</p>
-  <div class="row">
-    <div><label for="startTime">Start time (seconds)</label><input id="startTime" type="number" min="0" step="0.1" placeholder="Example: 12"></div>
-    <div><label for="endTime">End time (seconds)</label><input id="endTime" type="number" min="0.1" step="0.1" placeholder="Example: 35"></div>
-  </div>
-  <button id="addMomentBtn" disabled>Add Clip Moment</button>
-  <p id="manualStatus" class="status">Upload a video to add clip moments.</p>
-  <div id="moments"></div>
-</section>
-
-<section class="card" id="exportSection">
-  <h2><span class="step">4</span>Advanced Clip Export</h2>
-  <p>Choose the moments you added above, select the output format, and create your MP4 clips.</p>
-  <label for="aspectRatio">Output aspect ratio</label>
-  <select id="aspectRatio">
-    <option value="original">Original ratio</option>
-    <option value="9:16">9:16 — Shorts / Reels</option>
-    <option value="16:9">16:9 — YouTube</option>
-    <option value="1:1">1:1 — Square</option>
-  </select>
-  <div class="row">
-    <button id="selectAllBtn" class="secondary" disabled>Select All Moments</button>
-    <button id="exportBtn" disabled>Export Selected MP4 Clips</button>
-  </div>
-  <progress id="exportProgress" value="0" max="100"></progress>
-  <p id="exportStatus" class="status">Add clip moments above to enable export.</p>
-  <p class="small">Your exported MP4 files will appear in the Downloaded Clips section below.</p>
-</section>
-
-<section class="card" id="downloadedSection">
-  <h2><span class="step">5</span>Downloaded Clips</h2>
-  <p class="section-note">Preview and download the clips you have exported.</p>
-  <div id="exports"><p class="status">Your exported clips will appear here.</p></div>
-  <hr>
-  <p class="small">Videos are processed on this device in your browser. Keep enough free storage and download important clips before clearing browser data.</p>
-</section>
+<p class="foot">Tip: For platform links, use a direct video-file URL or an authorized source. Regular watch-page links may not allow downloading. Only import videos you own or have permission to use.</p>
 </main>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const picker = $('videoFile');
+ const chooseBtn = $('chooseBtn');
+ const preview = $('preview');
+ const fileInfo = $('fileInfo');
+ const details = $('details');
+ const continueBtn = $('continueBtn');
+ const importBtn = $('importUrlBtn');
+ let selectedFile = null;
+ let previewURL = null;
+ let busy = false;
 
-<script type="module">
-import { cutIntoClips } from "./engine.js";
-import { exportSelectedMoments } from "./auto-clip-engine.js";
-
-const $ = id => document.getElementById(id);
-const DB_NAME = "ViralCutAI";
-const STORE = "videos";
-let sourceFile = null;
-let sourceURL = null;
-let momentsData = [];
-let videoDuration = 0;
-let processing = false;
-let exporting = false;
-let processedURLs = [];
-let exportURLs = [];
-
-function openDB() {
-  return new Promise((resolve,reject) => {
-    const req = indexedDB.open(DB_NAME,1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-async function dbGet(key) {
-  const db = await openDB();
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction(STORE,"readonly");
-    const req = tx.objectStore(STORE).get(key);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-    tx.oncomplete = () => db.close();
-  });
-}
-async function dbPut(key,value) {
-  const db = await openDB();
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction(STORE,"readwrite");
-    tx.objectStore(STORE).put(value,key);
-    tx.oncomplete = () => {db.close();resolve(true);};
-    tx.onerror = () => {db.close();reject(tx.error);};
-    tx.onabort = () => {db.close();reject(tx.error || new Error("Save aborted"));};
-  });
-}
-async function dbDeletePrefix(prefix) {
-  const db = await openDB();
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction(STORE,"readwrite");
-    const store = tx.objectStore(STORE);
-    const req = store.getAllKeys();
-    req.onsuccess = () => req.result.filter(k => String(k).startsWith(prefix)).forEach(k => store.delete(k));
-    tx.oncomplete = () => {db.close();resolve();};
-    tx.onerror = () => {db.close();reject(tx.error);};
-  });
-}
-function bytes(n) {
-  if (!n) return "0 B";
-  const u=["B","KB","MB","GB"];const i=Math.min(u.length-1,Math.floor(Math.log(n)/Math.log(1024)));
-  return (n/Math.pow(1024,i)).toFixed(1)+" "+u[i];
-}
-function setSource(file) {
-  sourceFile = file;
-  if (sourceURL) URL.revokeObjectURL(sourceURL);
-  sourceURL = URL.createObjectURL(file);
-  $("preview").src = sourceURL;
-  $("preview").hidden = false;
-  $("videoInfo").textContent = `${file.name} · ${bytes(file.size)} · Loading duration and resolution…`;
-  $("processBtn").disabled = false;
-  $("addMomentBtn").disabled = false;
-  $("manualStatus").textContent = "Video ready. Enter start and end times to add a clip.";
-  $("exportStatus").textContent = "Add clip moments above to enable export.";
-  $("exportBtn").disabled = true;
-  $("selectAllBtn").disabled = true;
-  $("moments").innerHTML = "";
-  momentsData = [];
-  $("preview").onloadedmetadata = () => {
-    const v=$("preview");
-    const w=v.videoWidth,h=v.videoHeight;
-    const is4k=Math.max(w,h)>=3840 && Math.min(w,h)>=2160;
-    videoDuration = Number(v.duration) || 0;
-    $("videoInfo").textContent = `${file.name} · ${bytes(file.size)} · ${Math.floor(v.duration)} sec`;
-    $("endTime").max = String(videoDuration);
-    $("resolutionInfo").textContent = `Source resolution: ${w} × ${h} · ${is4k ? "4K detected" : "Original resolution (not 4K)"}`;
+ function formatSize(bytes) {
+  if (!Number.isFinite(bytes)) return '—';
+  const units = ['B','KB','MB','GB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(Math.max(bytes,1))/Math.log(1024)));
+  return (bytes / Math.pow(1024,i)).toFixed(i ? 2 : 0) + ' ' + units[i];
+ }
+ function showMessage(message) { fileInfo.textContent = message; }
+ function setVideo(file) {
+  if (!file || !file.size) { showMessage('The selected video is empty or unavailable.'); return; }
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  selectedFile = file;
+  previewURL = URL.createObjectURL(file);
+  preview.src = previewURL;
+  preview.hidden = false;
+  details.style.display = 'block';
+  $('videoName').textContent = file.name || 'Imported video';
+  $('videoSize').textContent = formatSize(file.size);
+  $('videoDuration').textContent = 'Reading…';
+  $('videoResolution').textContent = 'Reading…';
+  showMessage('Video ready. Preview it below, then continue.');
+  const probe = document.createElement('video');
+  probe.preload = 'metadata';
+  probe.onloadedmetadata = () => {
+   const d = probe.duration;
+   $('videoDuration').textContent = Number.isFinite(d) ? `${Math.floor(d/60)} min ${Math.floor(d%60)} sec` : 'Unavailable';
+   $('videoResolution').textContent = `${probe.videoWidth} × ${probe.videoHeight}`;
+   URL.revokeObjectURL(probe.src);
   };
-}
-$("videoInput").addEventListener("change",async e => {
-  const file=e.target.files?.[0];if(!file)return;
-  if (!["video/mp4","video/x-m4v"].includes(file.type) && !/\.(mp4|m4v)$/i.test(file.name)) {
-    $("videoInfo").textContent="Please choose an MP4 or M4V video.";e.target.value="";return;
+  probe.onerror = () => { $('videoDuration').textContent = 'Unavailable'; $('videoResolution').textContent = 'Unavailable'; };
+  probe.src = URL.createObjectURL(file);
+ }
+ chooseBtn.addEventListener('click', () => picker.click());
+ $('changeBtn').addEventListener('click', () => picker.click());
+ picker.addEventListener('change', () => {
+  const file = picker.files && picker.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('video/') && !/\.(mp4|m4v|mov|webm)$/i.test(file.name)) {
+   showMessage('Please choose a supported video file (MP4, MOV or WebM).');
+   picker.value = '';
+   return;
   }
-  $("videoInfo").textContent="Saving video in this browser…";
-  try { await dbPut("sourceVideo",file); setSource(file); }
-  catch(err){$("videoInfo").textContent="Could not save video: "+err.message;}
-});
-$("clearVideo").addEventListener("click",async()=>{
+  setVideo(file);
+ });
+ importBtn.addEventListener('click', async () => {
+  if (busy) return;
+  const raw = $('videoUrl').value.trim();
+  if (!raw) { showMessage('Paste a direct video-file link first.'); return; }
+  let url;
+  try { url = new URL(raw); } catch { showMessage('Please enter a valid video URL.'); return; }
+  if (!['https:','http:'].includes(url.protocol)) { showMessage('Only HTTP or HTTPS video links are supported.'); return; }
+  busy = true; importBtn.disabled = true; importBtn.textContent = 'Importing video…';
+  showMessage('Trying to import the direct video link. The source must allow browser access (CORS).');
   try {
-    await dbDeletePrefix("clip_");
-    const db=await openDB();
-    await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete("sourceVideo");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-    db.close();
-    sourceFile=null;momentsData=[];videoDuration=0;
-    if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;
-    $("videoInput").value="";$("preview").hidden=true;$("preview").removeAttribute("src");
-    $("videoInfo").textContent="Saved video and generated clips cleared.";
-    $("processBtn").disabled=true;$("addMomentBtn").disabled=true;$("exportBtn").disabled=true;$("selectAllBtn").disabled=true;
-    $("moments").innerHTML="";$("processedClips").innerHTML="";$("exports").innerHTML="";
-    $("resolutionInfo").textContent="Resolution will be detected when processing starts.";
-  } catch(err){$("videoInfo").textContent="Could not clear saved data: "+err.message;}
-});
-function addVideoCard(container,blob,title,filename,urlList) {
-  const url=URL.createObjectURL(blob);urlList.push(url);
-  const card=document.createElement("div");card.className="clip";
-  const h=document.createElement("strong");h.textContent=title;
-  const v=document.createElement("video");v.src=url;v.controls=true;v.playsInline=true;v.preload="metadata";
-  const a=document.createElement("a");a.className="download";a.href=url;a.download=filename;a.textContent="Download MP4";
-  card.append(h,v,a);container.append(card);
-}
-$("processBtn").addEventListener("click",async()=>{
-  if(!sourceFile||processing)return;
-  processing=true;$("processBtn").disabled=true;$("processedClips").innerHTML="";
-  processedURLs.forEach(URL.revokeObjectURL);processedURLs=[];
-  $("processProgress").value=0;$("processStatus").textContent="Preparing video processing…";
+   const response = await fetch(url.href, { mode: 'cors' });
+   if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
+   const type = (response.headers.get('content-type') || '').toLowerCase();
+   if (!type.startsWith('video/') && !/\.(mp4|m4v|mov|webm)(\?|$)/i.test(url.pathname + url.search)) {
+    throw new Error('This URL does not appear to point directly to a video file.');
+   }
+   const blob = await response.blob();
+   if (!blob.size) throw new Error('The imported video is empty.');
+   const ext = /\.webm/i.test(url.pathname) ? 'webm' : /\.mov/i.test(url.pathname) ? 'mov' : 'mp4';
+   const file = new File([blob], `imported-video.${ext}`, { type: blob.type || `video/${ext}` });
+   setVideo(file);
+   $('videoUrl').value = '';
+  } catch (error) {
+   showMessage(`Could not import this link: ${error.message}. Many platform watch-page links block browser downloads. Try a direct video-file URL or upload the video from your phone.`);
+  } finally {
+   busy = false; importBtn.disabled = false; importBtn.textContent = 'Import video link';
+  }
+ });
+ continueBtn.addEventListener('click', async () => {
+  if (!selectedFile || busy) return;
+  busy = true; continueBtn.disabled = true; continueBtn.textContent = 'Saving video…';
+  let db;
   try {
-    await dbDeletePrefix("clip_");
-    const duration=Number($("clipDuration").value);
-    const result=await cutIntoClips(sourceFile,duration,info=>{
-      $("processProgress").value=info.overallProgress||0;
-      $("processStatus").textContent=`Processing clip ${info.clip} of ${info.totalClips}…`;
-      if(info.resolution){const r=info.resolution;$("resolutionInfo").textContent=`Source resolution: ${r.width} × ${r.height} · ${r.is4K?"4K detected":"Original resolution"}`;}
-    },async clip=>{
-      await dbPut("clip_"+clip.index,clip.blob);
-      addVideoCard($("processedClips"),clip.blob,`Processed clip ${clip.index} · ${clip.start.toFixed(1)}s–${clip.end.toFixed(1)}s`,`ViralCut-Clip-${clip.index}.mp4`,processedURLs);
-    });
-    $("processProgress").value=100;
-    $("processStatus").textContent=`Processing completed: ${result.totalClips} clips created and saved in this browser.`;
-  } catch(err){$("processStatus").textContent="Processing stopped: "+err.message+" · Try a shorter clip duration or a smaller video.";}
-  finally{processing=false;$("processBtn").disabled=!sourceFile;}
-});
-function renderMoments() {
-  const box = $("moments");
-  box.innerHTML = "";
-  momentsData.forEach((moment, i) => {
-    const card = document.createElement("div");
-    card.className = "scene";
-    const label = document.createElement("label");
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = true;
-    check.dataset.index = String(i);
-    const name = document.createElement("strong");
-    name.textContent = `Clip moment ${i + 1}`;
-    label.append(check, name);
-
-    const time = document.createElement("p");
-    time.textContent = `${moment.start.toFixed(1)}s – ${moment.end.toFixed(1)}s (${(moment.end - moment.start).toFixed(1)} sec)`;
-
-    const preview = document.createElement("button");
-    preview.className = "secondary";
-    preview.textContent = "Preview moment";
-    preview.addEventListener("click", () => {
-      const video = $("preview");
-      video.currentTime = moment.start;
-      video.play();
-      const stopAt = () => {
-        if (video.currentTime >= moment.end) {
-          video.pause();
-          video.removeEventListener("timeupdate", stopAt);
-        }
-      };
-      video.addEventListener("timeupdate", stopAt);
-    });
-
-    const remove = document.createElement("button");
-    remove.className = "secondary";
-    remove.textContent = "Remove moment";
-    remove.addEventListener("click", () => {
-      momentsData.splice(i, 1);
-      renderMoments();
-    });
-
-    card.append(label, time, preview, remove);
-    box.append(card);
-  });
-  $("selectAllBtn").disabled = !momentsData.length;
-  $("exportBtn").disabled = !momentsData.length;
-  $("selectAllBtn").textContent = "Select All Moments";
-  $("exportStatus").textContent = momentsData.length
-    ? `${momentsData.length} moments ready. Select moments and export.`
-    : "Add clip moments above to enable export.";
-}
-
-$("addMomentBtn").addEventListener("click", () => {
-  const start = Number($("startTime").value);
-  const end = Number($("endTime").value);
-  if (!sourceFile || !videoDuration) {
-    $("manualStatus").textContent = "Please upload a video first.";
-    return;
+   db = await new Promise((resolve,reject) => {
+    const request = indexedDB.open('ViralCutAI', 1);
+    request.onupgradeneeded = () => {
+     if (!request.result.objectStoreNames.contains('videos')) request.result.createObjectStore('videos');
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Browser storage is unavailable.'));
+   });
+   await new Promise((resolve,reject) => {
+    const tx = db.transaction('videos','readwrite');
+    tx.objectStore('videos').put(selectedFile,'sourceVideo');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Could not save video.'));
+    tx.onabort = () => reject(tx.error || new Error('Video save was cancelled.'));
+   });
+   window.location.href = 'editor.html';
+  } catch (error) {
+   showMessage(`Video could not be saved: ${error.message}. Check available phone storage and try again.`);
+   continueBtn.disabled = false; continueBtn.textContent = 'Continue to create clips →';
+  } finally {
+   if (db) db.close();
+   busy = false;
   }
-  if ($("startTime").value === "" || $("endTime").value === "" ||
-      !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-    $("manualStatus").textContent = "Enter valid times. End time must be greater than start time.";
-    return;
-  }
-  if (end > videoDuration) {
-    $("manualStatus").textContent = `End time cannot exceed video duration (${videoDuration.toFixed(1)} seconds).`;
-    return;
-  }
-  momentsData.push({ start, end });
-  momentsData.sort((x, y) => x.start - y.start);
-  $("startTime").value = "";
-  $("endTime").value = "";
-  $("manualStatus").textContent = "Clip moment added.";
-  renderMoments();
-});
-
-$("selectAllBtn").addEventListener("click",()=>{
-  const checks=[...$("moments").querySelectorAll('input[type="checkbox"]')];
-  const shouldCheck=checks.some(c=>!c.checked);
-  checks.forEach(c=>c.checked=shouldCheck);
-  $("selectAllBtn").textContent=shouldCheck?"Unselect All Moments":"Select All Moments";
-});
-$("exportBtn").addEventListener("click",async()=>{
-  if(!sourceFile||exporting)return;
-  const selected=[...$("moments").querySelectorAll('input:checked')].map(c=>momentsData[Number(c.dataset.index)]).filter(Boolean);
-  if(!selected.length){$("exportStatus").textContent="Select at least one moment first.";return;}
-  exporting=true;$("exportBtn").disabled=true;$("selectAllBtn").disabled=true;
-  $("exportProgress").value=0;$("exports").innerHTML="";
-  exportURLs.forEach(URL.revokeObjectURL);exportURLs=[];
-  try {
-    const ratio=$("aspectRatio").value;
-    const result=await exportSelectedMoments(sourceFile,selected,info=>{
-      $("exportProgress").value=info.overallProgress||0;
-      $("exportStatus").textContent=`Exporting clip ${info.clip} of ${info.totalClips}…`;
-    },async clip=>{
-      addVideoCard($("exports"),clip.blob,`Manual clip ${clip.index} · ${clip.start.toFixed(1)}s–${clip.end.toFixed(1)}s`,`ViralCut-Manual-Clip-${clip.index}.mp4`,exportURLs);
-    },{aspectRatio:ratio,fit:"cover"});
-    $("exportProgress").value=100;
-    $("exportStatus").textContent=`Export completed: ${result.totalClips} MP4 clips created.`;
-  } catch(err){$("exportStatus").textContent="Export failed: "+err.message+" · Try Original ratio or fewer selected moments.";}
-  finally{exporting=false;$("exportBtn").disabled=!momentsData.length;$("selectAllBtn").disabled=!momentsData.length;}
-});
-async function restoreSavedVideo(){
-  try{const saved=await dbGet("sourceVideo");if(saved){setSource(saved);$("videoInfo").textContent+=" · Restored from this browser";}}
-  catch(err){$("videoInfo").textContent="Could not restore saved video: "+err.message;}
-}
-window.addEventListener("pagehide",()=>{
-  if(sourceURL)URL.revokeObjectURL(sourceURL);
-  processedURLs.forEach(URL.revokeObjectURL);exportURLs.forEach(URL.revokeObjectURL);
-});
-restoreSavedVideo();
+ });
+})();
 </script>
 </body>
 </html>
