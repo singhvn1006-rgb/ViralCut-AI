@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>ViralCut AI - Editor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
+main{max-width:700px;margin:auto;padding:22px 16px}
+header{text-align:center;padding:18px 0}
+h1{color:#8297ff}
+.card{background:#131e32;border:1px solid #2b3b5b;border-radius:16px;padding:20px;margin:16px 0}
+p{color:#aab6d0;line-height:1.6}
+label{display:block;margin:15px 0 8px}
+input,select{width:100%;padding:14px;background:#090d18;color:white;border:1px solid #52658c;border-radius:9px;font-size:16px}
+button{width:100%;padding:15px;background:#596fff;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:16px}
+video{width:100%;border-radius:12px;background:black;margin-top:12px}
+.info{font-size:13px;color:#aab6d0}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<h1>🎬 ViralCut AI</h1>
+<p>Video Editing Studio</p>
+</header>
+
+<section class="card">
+<h2>Your Selected Video</h2>
+<div id="videoInfo" class="info">Loading video...</div>
+<video id="preview" controls></video>
+</section>
+
+<section class="card">
+<h2>Clip Settings</h2>
+
+<label for="duration">Clip Duration</label>
+<select id="duration">
+<option value="15">15 Seconds</option>
+<option value="30" selected>30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60">60 Seconds</option>
+<option value="90">90 Seconds</option>
+<option value="120">120 Seconds</option>
+</select>
+
+<label for="mode">Video Quality</label>
+<select id="mode">
+<option value="original">Keep Original Quality</option>
+<option value="4k">4K - Original if available</option>
+</select>
+
+<p class="info">
+Original quality cutting depends on video keyframes and codec.
+Selecting 4K does not increase the resolution of a lower-resolution video.
+</p>
+
+<button id="nextBtn">Continue to Processing →</button>
+</section>
+
+</main>
+
+<script>
+const info=document.getElementById('videoInfo');
+const preview=document.getElementById('preview');
+const nextBtn=document.getElementById('nextBtn');
+
+let videoDuration=0;
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('ViralCutAI',1);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+async function loadVideo(){
+ try{
+  const db=await openDB();
+  const tx=db.transaction('videos','readonly');
+  const request=tx.objectStore('videos').get('sourceVideo');
+
+  request.onsuccess=()=>{
+   const file=request.result;
+
+   if(!file){
+    info.textContent='No video found. Return to the home page.';
+    nextBtn.disabled=true;
+    return;
+   }
+
+   info.textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB';
+
+   preview.src=URL.createObjectURL(file);
+
+   preview.onloadedmetadata=()=>{
+    videoDuration=preview.duration;
+    info.textContent=file.name+' · '+(file.size/1048576).toFixed(2)+
+    ' MB · '+Math.floor(videoDuration)+' seconds';
+   };
+  };
+ }catch(error){
+  info.textContent='Could not load video: '+error.message;
+ }
+}
+
+nextBtn.addEventListener('click',()=>{
+ if(!videoDuration){
+  alert('Please wait until video information loads.');
+  return;
+ }
+
+ const settings={
+  duration:Number(document.getElementById('duration').value),
+  quality:document.getElementById('mode').value,
+  videoDuration:videoDuration
+ };
+
+ sessionStorage.setItem('clipSettings',JSON.stringify(settings));
+ window.location.href='processing.html';
+});
+
+loadVideo();
+</script>
+</body>
+</html>
