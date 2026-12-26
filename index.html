@@ -216,27 +216,43 @@ $("generateBtn").addEventListener("click", async () => {
 });
 
 
-function makeVideoDescription(scenes) {
-  const labels = scenes
-    .map(scene => String(scene.label || "").trim())
-    .filter(label => label && !/^scene\s*\d*$/i.test(label))
-    .slice(0, 5);
 
-  const uniqueLabels = [...new Set(labels)];
-  if (!uniqueLabels.length) {
-    return "Watch these highlights from my latest video! Which moment did you like the most? Share your thoughts in the comments.\n\n#ViralCutAI #VideoHighlights #Shorts #Reels";
+$("descriptionBtn").addEventListener("click", async () => {
+  if (!sourceFile || busy) return;
+
+  busy = true;
+  $("descriptionBtn").disabled = true;
+  $("copyDescriptionBtn").disabled = true;
+  $("descriptionStatus").textContent =
+    "Smart AI is preparing your description...";
+
+  try {
+    const result = await generateSmartDescription(sourceFile, {
+      onStatus: message => {
+        $("descriptionStatus").textContent = message;
+      }
+    });
+
+    const output =
+      "TITLE\n" + result.title +
+      "\n\nDESCRIPTION\n" + result.description;
+
+    $("descriptionOutput").value = output;
+    $("copyDescriptionBtn").disabled = false;
+
+    $("descriptionStatus").textContent =
+      "Smart Description generated successfully.";
+
+  } catch (error) {
+    $("descriptionStatus").textContent =
+      "Description error: " +
+      (error.message || String(error));
+  } finally {
+    busy = false;
+    $("descriptionBtn").disabled = !sourceFile;
   }
-
-  const topic = uniqueLabels.join(", ");
-  return `Here are the most interesting moments from this video, featuring ${topic}. Watch till the end and tell me which moment you liked the most!\n\nLike, share and follow for more videos.\n\n#ViralCutAI #VideoHighlights #Shorts #Reels`;
-}
-
-$("descriptionBtn").addEventListener("click", () => {
-  if (!detectedScenes.length) return;
-  $("descriptionOutput").value = makeVideoDescription(detectedScenes);
-  $("copyDescriptionBtn").disabled = false;
-  $("descriptionStatus").textContent = "Description generated from the detected video highlights. Review it before posting.";
 });
+
 
 $("copyDescriptionBtn").addEventListener("click", async () => {
   const text = $("descriptionOutput").value;
