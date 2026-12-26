@@ -8,46 +8,49 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#090d18;--panel:#151d30;--line:#293650;--text:#f5f7ff;--muted:#aebbd2;--accent:#7657ff;--green:#65e6a5}
-body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-main{max-width:820px;margin:auto}
-header{padding:10px 2px 16px}
-h1{font-size:28px;margin:4px 0;color:#9baaff}
-h2{font-size:19px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 10px}
+:root{color-scheme:dark;--bg:#080d18;--panel:#121c30;--line:#2b3b59;--text:#f4f7ff;--muted:#aab8d0;--accent:#7657ff;--accent2:#927cff}
+html{scroll-behavior:smooth}
+body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#17213a 0%,var(--bg) 46%);color:var(--text);font-family:Arial,sans-serif}
+main{width:100%;max-width:760px;margin:0 auto}
+header{padding:12px 4px 20px}
+h1{font-size:clamp(27px,6vw,36px);margin:4px 0 8px;color:#a8b5ff}
+header p{font-size:16px;margin:8px 0 14px}
+h2{font-size:clamp(19px,4.5vw,23px);margin:0 0 10px;line-height:1.25}
 p{color:var(--muted);line-height:1.55}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:14px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1;min-width:130px}
-button,.btn{display:block;width:100%;padding:13px;margin-top:10px;border:0;border-radius:10px;background:var(--accent);color:white;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.48;cursor:not-allowed}
-.secondary{background:#293650}
-input,select{width:100%;padding:12px;margin-top:7px;border:1px solid #43516d;border-radius:9px;background:#0d1424;color:white;font-size:15px}
-label{display:block;margin-top:13px;color:#dce4f6;font-size:14px}
-video{display:block;width:100%;max-height:48vh;margin-top:12px;border-radius:10px;background:#000}
-.small{font-size:12px;color:var(--muted)}
-.status{padding:11px;border-radius:9px;background:#202a40;color:#dce4f6;overflow-wrap:anywhere}
-progress{width:100%;height:14px;margin-top:10px}
-.scene,.clip{padding:13px;margin:10px 0;border:1px solid #35435e;border-radius:11px;background:#10182a}
-.scene label{display:flex;gap:10px;align-items:flex-start;margin:0}
-.scene input{width:19px;height:19px;margin:2px 0 0}
-.score{color:var(--green);font-weight:bold}
-.download{display:block;color:#aebdff;font-weight:bold;margin-top:10px;overflow-wrap:anywhere}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#25334d;color:#cbd6ee;font-size:12px;margin:3px 4px 3px 0}
-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-@media(max-width:520px){body{padding:9px}.card{padding:13px}h1{font-size:24px}}
+.card{background:linear-gradient(145deg,rgba(24,36,59,.98),rgba(17,27,46,.98));border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.step{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;margin-right:7px;border-radius:9px;background:#30285f;color:#d8d0ff;font-size:14px;vertical-align:middle}
+.row{display:flex;gap:11px;flex-wrap:wrap}
+.row>*{flex:1 1 190px;min-width:0}
+button,.btn{display:block;width:100%;min-height:48px;padding:13px 15px;margin-top:11px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.secondary{background:#2a3957}
+input,select{width:100%;min-height:48px;padding:12px;margin-top:7px;border:1px solid #435575;border-radius:11px;background:#0c1424;color:white;font-size:16px}
+input[type=file]{padding:10px;background:#0c1424}
+label{display:block;margin-top:13px;color:#e0e8f8;font-size:14px;font-weight:600}
+video{display:block;width:100%;max-height:44vh;min-height:150px;object-fit:contain;margin-top:12px;border-radius:12px;background:#000}
+.small{font-size:13px;color:var(--muted)}
+.status{padding:13px;border-radius:11px;background:#202e49;color:#dce6f8;overflow-wrap:anywhere;margin:12px 0}
+progress{width:100%;height:13px;margin-top:12px;accent-color:var(--accent)}
+.scene,.clip{padding:14px;margin:11px 0;border:1px solid #354866;border-radius:13px;background:#0e1729}
+.scene label{display:flex;gap:10px;align-items:center;margin:0}
+.scene input{width:20px;min-height:20px;height:20px;margin:0}
+.download{display:block;color:#b9c4ff;font-weight:700;margin-top:12px;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:7px 11px;border-radius:20px;background:#263653;color:#d5def2;font-size:12px;margin:3px 5px 3px 0}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+.section-note{font-size:14px;margin:4px 0 14px}
+@media(max-width:520px){body{padding:9px}header{padding:9px 4px 14px}.card{padding:15px;margin:12px 0;border-radius:15px}.row{gap:8px}.row>*{flex-basis:100%}button{min-height:50px}video{max-height:38vh}}
 </style>
 </head>
 <body>
 <main>
 <header>
   <h1>🎬 ViralCut AI</h1>
-  <p>Upload, process, detect highlights and export clips — all in one place.</p>
-  <span class="pill">MP4 workflow</span><span class="pill">AI scene analysis</span><span class="pill">9:16 · 16:9 · 1:1</span>
+  <p>Upload your video, split it, select the moments you want, and export MP4 clips.</p>
+  <span class="pill">MP4 workflow</span><span class="pill">Manual clip selection</span><span class="pill">9:16 · 16:9 · 1:1</span>
 </header>
 
 <section class="card" id="uploadSection">
-  <h2>1. Upload Video</h2>
+  <h2><span class="step">1</span>Upload Video</h2>
   <p>Select an MP4 video. Your source video is saved locally in this browser so you can continue through the workflow.</p>
   <input id="videoInput" type="file" accept="video/mp4,.mp4,.m4v">
   <video id="preview" controls playsinline hidden></video>
@@ -56,7 +59,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 
 <section class="card" id="processingSection">
-  <h2>2. Video Processing</h2>
+  <h2><span class="step">2</span>Video Processing</h2>
   <p>Split the video into shorter MP4 clips. Processing runs one clip at a time to reduce memory pressure.</p>
   <label for="clipDuration">Clip duration</label>
   <select id="clipDuration">
@@ -71,19 +74,21 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div id="processedClips"></div>
 </section>
 
-<section class="card" id="aiSection">
-  <h2>3. AI Viral Scene Detection</h2>
-  <p>Analyzes sampled video frames and visual changes to suggest moments worth reviewing.</p>
-  <button id="detectBtn" disabled>Start AI Detection</button>
-  <progress id="aiProgress" value="0" max="100"></progress>
-  <p id="aiStatus" class="status">Waiting for video...</p>
-  <div id="scenes"></div>
-  <p class="small">Important: the score is experimental and heuristic. It is not a prediction or guarantee of viral views.</p>
+<section class="card" id="manualSection">
+  <h2><span class="step">3</span>Manual Clip Selection</h2>
+  <p>Enter the start and end time of each moment you want to cut from the uploaded video.</p>
+  <div class="row">
+    <div><label for="startTime">Start time (seconds)</label><input id="startTime" type="number" min="0" step="0.1" placeholder="Example: 12"></div>
+    <div><label for="endTime">End time (seconds)</label><input id="endTime" type="number" min="0.1" step="0.1" placeholder="Example: 35"></div>
+  </div>
+  <button id="addMomentBtn" disabled>Add Clip Moment</button>
+  <p id="manualStatus" class="status">Upload a video to add clip moments.</p>
+  <div id="moments"></div>
 </section>
 
 <section class="card" id="exportSection">
-  <h2>4. Auto Clip Export</h2>
-  <p>Select detected moments, choose an aspect ratio and export MP4 clips.</p>
+  <h2><span class="step">4</span>Advanced Clip Export</h2>
+  <p>Choose the moments you added above, select the output format, and create your MP4 clips.</p>
   <label for="aspectRatio">Output aspect ratio</label>
   <select id="aspectRatio">
     <option value="original">Original ratio</option>
@@ -92,24 +97,25 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     <option value="1:1">1:1 — Square</option>
   </select>
   <div class="row">
-    <button id="selectAllBtn" class="secondary" disabled>Select All Scenes</button>
+    <button id="selectAllBtn" class="secondary" disabled>Select All Moments</button>
     <button id="exportBtn" disabled>Export Selected MP4 Clips</button>
   </div>
   <progress id="exportProgress" value="0" max="100"></progress>
-  <p id="exportStatus" class="status">Run AI Detection to find moments to export.</p>
-  <div id="exports"></div>
+  <p id="exportStatus" class="status">Add clip moments above to enable export.</p>
+  <p class="small">Your exported MP4 files will appear in the Downloaded Clips section below.</p>
 </section>
 
-<section class="card">
-  <h2>5. About this build</h2>
-  <p class="small">4K support here means detecting the source video's resolution. It does not upscale lower-resolution video or guarantee 4K re-encoding. Very long or high-resolution videos may still exceed the phone's available RAM, storage, browser codec support or processing time.</p>
-  <p class="small">Your video and generated clips are stored in this browser on this device. Clearing browser site data may remove them. Download important clips to your device.</p>
+<section class="card" id="downloadedSection">
+  <h2><span class="step">5</span>Downloaded Clips</h2>
+  <p class="section-note">Preview and download the clips you have exported.</p>
+  <div id="exports"><p class="status">Your exported clips will appear here.</p></div>
+  <hr>
+  <p class="small">Videos are processed on this device in your browser. Keep enough free storage and download important clips before clearing browser data.</p>
 </section>
 </main>
 
 <script type="module">
 import { cutIntoClips } from "./engine.js";
-import { detectViralScenes } from "./ai-engine.js";
 import { exportSelectedMoments } from "./auto-clip-engine.js";
 
 const $ = id => document.getElementById(id);
@@ -117,9 +123,9 @@ const DB_NAME = "ViralCutAI";
 const STORE = "videos";
 let sourceFile = null;
 let sourceURL = null;
-let scenesData = [];
+let momentsData = [];
+let videoDuration = 0;
 let processing = false;
-let detecting = false;
 let exporting = false;
 let processedURLs = [];
 let exportURLs = [];
@@ -179,17 +185,20 @@ function setSource(file) {
   $("preview").hidden = false;
   $("videoInfo").textContent = `${file.name} · ${bytes(file.size)} · Loading duration and resolution…`;
   $("processBtn").disabled = false;
-  $("detectBtn").disabled = false;
-  $("exportStatus").textContent = "Run AI Detection to find moments to export.";
+  $("addMomentBtn").disabled = false;
+  $("manualStatus").textContent = "Video ready. Enter start and end times to add a clip.";
+  $("exportStatus").textContent = "Add clip moments above to enable export.";
   $("exportBtn").disabled = true;
   $("selectAllBtn").disabled = true;
-  $("scenes").innerHTML = "";
-  scenesData = [];
+  $("moments").innerHTML = "";
+  momentsData = [];
   $("preview").onloadedmetadata = () => {
     const v=$("preview");
     const w=v.videoWidth,h=v.videoHeight;
     const is4k=Math.max(w,h)>=3840 && Math.min(w,h)>=2160;
+    videoDuration = Number(v.duration) || 0;
     $("videoInfo").textContent = `${file.name} · ${bytes(file.size)} · ${Math.floor(v.duration)} sec`;
+    $("endTime").max = String(videoDuration);
     $("resolutionInfo").textContent = `Source resolution: ${w} × ${h} · ${is4k ? "4K detected" : "Original resolution (not 4K)"}`;
   };
 }
@@ -206,14 +215,14 @@ $("clearVideo").addEventListener("click",async()=>{
   try {
     await dbDeletePrefix("clip_");
     const db=await openDB();
-    await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete("sourceVideo");tx.objectStore(STORE).delete("aiScenes");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete("sourceVideo");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
     db.close();
-    sourceFile=null;scenesData=[];
+    sourceFile=null;momentsData=[];videoDuration=0;
     if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;
     $("videoInput").value="";$("preview").hidden=true;$("preview").removeAttribute("src");
     $("videoInfo").textContent="Saved video and generated clips cleared.";
-    $("processBtn").disabled=true;$("detectBtn").disabled=true;$("exportBtn").disabled=true;$("selectAllBtn").disabled=true;
-    $("scenes").innerHTML="";$("processedClips").innerHTML="";$("exports").innerHTML="";
+    $("processBtn").disabled=true;$("addMomentBtn").disabled=true;$("exportBtn").disabled=true;$("selectAllBtn").disabled=true;
+    $("moments").innerHTML="";$("processedClips").innerHTML="";$("exports").innerHTML="";
     $("resolutionInfo").textContent="Resolution will be detected when processing starts.";
   } catch(err){$("videoInfo").textContent="Could not clear saved data: "+err.message;}
 });
@@ -246,51 +255,93 @@ $("processBtn").addEventListener("click",async()=>{
   } catch(err){$("processStatus").textContent="Processing stopped: "+err.message+" · Try a shorter clip duration or a smaller video.";}
   finally{processing=false;$("processBtn").disabled=!sourceFile;}
 });
-function renderScenes() {
-  const box=$("scenes");box.innerHTML="";
-  scenesData.forEach((s,i)=>{
-    const card=document.createElement("div");card.className="scene";
-    const label=document.createElement("label");
-    const check=document.createElement("input");check.type="checkbox";check.checked=true;check.dataset.index=String(i);
-    const name=document.createElement("strong");name.textContent=`Scene ${i+1}`;
-    label.append(check,name);
-    const time=document.createElement("p");time.textContent=`${Number(s.start).toFixed(1)}s – ${Number(s.end).toFixed(1)}s`;
-    const desc=document.createElement("p");desc.textContent="Detected frame: "+s.label;
-    const score=document.createElement("p");score.className="score";score.textContent=`Experimental score: ${s.score}/100`;
-    const preview=document.createElement("button");preview.className="secondary";preview.textContent="Preview moment";
-    preview.addEventListener("click",()=>{const v=$("preview");v.currentTime=Math.max(0,Number(s.time)||Number(s.start));v.play();});
-    card.append(label,time,desc,score,preview);box.append(card);
-  });
-  $("selectAllBtn").disabled=!scenesData.length;
-  $("exportBtn").disabled=!scenesData.length;
-}
-$("detectBtn").addEventListener("click",async()=>{
-  if(!sourceFile||detecting)return;
-  detecting=true;$("detectBtn").disabled=true;$("aiProgress").value=0;$("aiStatus").textContent="Loading AI model…";$("scenes").innerHTML="";
-  try {
-    const result=await detectViralScenes(sourceFile,{maxFrames:100,sampleEverySeconds:3,
-      onStatus:m=>$("aiStatus").textContent=m,
-      onProgress:p=>$("aiProgress").value=p.percent
+function renderMoments() {
+  const box = $("moments");
+  box.innerHTML = "";
+  momentsData.forEach((moment, i) => {
+    const card = document.createElement("div");
+    card.className = "scene";
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = true;
+    check.dataset.index = String(i);
+    const name = document.createElement("strong");
+    name.textContent = `Clip moment ${i + 1}`;
+    label.append(check, name);
+
+    const time = document.createElement("p");
+    time.textContent = `${moment.start.toFixed(1)}s – ${moment.end.toFixed(1)}s (${(moment.end - moment.start).toFixed(1)} sec)`;
+
+    const preview = document.createElement("button");
+    preview.className = "secondary";
+    preview.textContent = "Preview moment";
+    preview.addEventListener("click", () => {
+      const video = $("preview");
+      video.currentTime = moment.start;
+      video.play();
+      const stopAt = () => {
+        if (video.currentTime >= moment.end) {
+          video.pause();
+          video.removeEventListener("timeupdate", stopAt);
+        }
+      };
+      video.addEventListener("timeupdate", stopAt);
     });
-    scenesData=(result.scenes||[]).map(s=>({...s,end:Math.min(result.duration,Number(s.end))}));
-    await dbPut("aiScenes",{...result,scenes:scenesData});
-    renderScenes();
-    $("aiProgress").value=100;
-    $("aiStatus").textContent=scenesData.length?`Analysis complete: ${scenesData.length} moments found.`:"No moments were detected in the sampled frames.";
-    $("exportStatus").textContent=result.note||"Select moments to export.";
-  } catch(err){$("aiStatus").textContent="AI detection error: "+err.message;}
-  finally{detecting=false;$("detectBtn").disabled=!sourceFile;}
+
+    const remove = document.createElement("button");
+    remove.className = "secondary";
+    remove.textContent = "Remove moment";
+    remove.addEventListener("click", () => {
+      momentsData.splice(i, 1);
+      renderMoments();
+    });
+
+    card.append(label, time, preview, remove);
+    box.append(card);
+  });
+  $("selectAllBtn").disabled = !momentsData.length;
+  $("exportBtn").disabled = !momentsData.length;
+  $("selectAllBtn").textContent = "Select All Moments";
+  $("exportStatus").textContent = momentsData.length
+    ? `${momentsData.length} moments ready. Select moments and export.`
+    : "Add clip moments above to enable export.";
+}
+
+$("addMomentBtn").addEventListener("click", () => {
+  const start = Number($("startTime").value);
+  const end = Number($("endTime").value);
+  if (!sourceFile || !videoDuration) {
+    $("manualStatus").textContent = "Please upload a video first.";
+    return;
+  }
+  if ($("startTime").value === "" || $("endTime").value === "" ||
+      !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
+    $("manualStatus").textContent = "Enter valid times. End time must be greater than start time.";
+    return;
+  }
+  if (end > videoDuration) {
+    $("manualStatus").textContent = `End time cannot exceed video duration (${videoDuration.toFixed(1)} seconds).`;
+    return;
+  }
+  momentsData.push({ start, end });
+  momentsData.sort((x, y) => x.start - y.start);
+  $("startTime").value = "";
+  $("endTime").value = "";
+  $("manualStatus").textContent = "Clip moment added.";
+  renderMoments();
 });
+
 $("selectAllBtn").addEventListener("click",()=>{
-  const checks=[...$("scenes").querySelectorAll('input[type="checkbox"]')];
+  const checks=[...$("moments").querySelectorAll('input[type="checkbox"]')];
   const shouldCheck=checks.some(c=>!c.checked);
   checks.forEach(c=>c.checked=shouldCheck);
-  $("selectAllBtn").textContent=shouldCheck?"Unselect All Scenes":"Select All Scenes";
+  $("selectAllBtn").textContent=shouldCheck?"Unselect All Moments":"Select All Moments";
 });
 $("exportBtn").addEventListener("click",async()=>{
   if(!sourceFile||exporting)return;
-  const selected=[...$("scenes").querySelectorAll('input:checked')].map(c=>scenesData[Number(c.dataset.index)]).filter(Boolean);
-  if(!selected.length){$("exportStatus").textContent="Select at least one scene first.";return;}
+  const selected=[...$("moments").querySelectorAll('input:checked')].map(c=>momentsData[Number(c.dataset.index)]).filter(Boolean);
+  if(!selected.length){$("exportStatus").textContent="Select at least one moment first.";return;}
   exporting=true;$("exportBtn").disabled=true;$("selectAllBtn").disabled=true;
   $("exportProgress").value=0;$("exports").innerHTML="";
   exportURLs.forEach(URL.revokeObjectURL);exportURLs=[];
@@ -300,12 +351,12 @@ $("exportBtn").addEventListener("click",async()=>{
       $("exportProgress").value=info.overallProgress||0;
       $("exportStatus").textContent=`Exporting clip ${info.clip} of ${info.totalClips}…`;
     },async clip=>{
-      addVideoCard($("exports"),clip.blob,`AI clip ${clip.index} · ${clip.start.toFixed(1)}s–${clip.end.toFixed(1)}s`,`ViralCut-AI-Clip-${clip.index}.mp4`,exportURLs);
+      addVideoCard($("exports"),clip.blob,`Manual clip ${clip.index} · ${clip.start.toFixed(1)}s–${clip.end.toFixed(1)}s`,`ViralCut-Manual-Clip-${clip.index}.mp4`,exportURLs);
     },{aspectRatio:ratio,fit:"cover"});
     $("exportProgress").value=100;
     $("exportStatus").textContent=`Export completed: ${result.totalClips} MP4 clips created.`;
-  } catch(err){$("exportStatus").textContent="Export failed: "+err.message+" · Try Original ratio or fewer selected scenes.";}
-  finally{exporting=false;$("exportBtn").disabled=!scenesData.length;$("selectAllBtn").disabled=!scenesData.length;}
+  } catch(err){$("exportStatus").textContent="Export failed: "+err.message+" · Try Original ratio or fewer selected moments.";}
+  finally{exporting=false;$("exportBtn").disabled=!momentsData.length;$("selectAllBtn").disabled=!momentsData.length;}
 });
 async function restoreSavedVideo(){
   try{const saved=await dbGet("sourceVideo");if(saved){setSource(saved);$("videoInfo").textContent+=" · Restored from this browser";}}
