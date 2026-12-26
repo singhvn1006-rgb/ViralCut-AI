@@ -38,13 +38,13 @@ small{color:#9ba8c2}
 <div class="logo">▶</div>
 <div>
 <h1>ViralCut AI</h1>
-<div class="tag">PHASE 2 · FFmpeg VIDEO ENGINE</div>
+<div class="tag">PHASE 2 · VIDEO CUTTING ENGINE</div>
 </div>
 </header>
 
 <section class="card">
 <h2>1. Load Video Engine</h2>
-<p>Load FFmpeg into your browser. Internet connection is required for the first load.</p>
+<p>Single-thread FFmpeg engine. Internet connection is required for first loading.</p>
 <button id="loadBtn">Load FFmpeg Engine</button>
 <div class="info" id="engineStatus">Engine not loaded.</div>
 </section>
@@ -69,13 +69,12 @@ small{color:#9ba8c2}
 <option value="45">45 seconds</option>
 <option value="60">60 seconds</option>
 </select>
-<p><small>The video will be divided into clips of the selected duration. The final clip may be shorter.</small></p>
+<p><small>Video will be divided into clips of the selected duration. The final clip may be shorter.</small></p>
 </section>
 
 <section class="card">
 <h2>4. Start Video Cutting</h2>
 <button id="cutBtn" disabled>Start Cutting</button>
-<button id="cancelBtn" disabled style="background:#a33">Cancel</button>
 <div class="track"><div class="fill" id="progressBar"></div></div>
 <div class="info" id="progressText">0%</div>
 <p id="status">Load the engine and select a video.</p>
@@ -88,19 +87,19 @@ small{color:#9ba8c2}
 
 <section class="card">
 <h2>Important information</h2>
-<p>• Processing happens in your browser.</p>
-<p>• FFmpeg downloads its engine files from the CDN.</p>
-<p>• Keep this page open while processing.</p>
-<p>• Large files may exceed your phone's available memory.</p>
-<p>• This version reads the selected video into FFmpeg's virtual filesystem. It does not yet provide true disk-based unlimited streaming.</p>
+<p>• Processing happens on your phone.</p>
+<p>• Engine files are downloaded from CDN.</p>
+<p>• Keep this page open during processing.</p>
+<p>• Large videos may exceed available phone memory.</p>
+<p>• This version loads the complete input video into browser memory. Unlimited video size is not supported yet.</p>
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.min.js"></script>
+
 <script>
 const loadBtn=document.getElementById('loadBtn');
 const cutBtn=document.getElementById('cutBtn');
-const cancelBtn=document.getElementById('cancelBtn');
 const picker=document.getElementById('videoFile');
 const sourcePreview=document.getElementById('sourcePreview');
 const engineStatus=document.getElementById('engineStatus');
@@ -114,13 +113,19 @@ let ffmpeg=null;
 let selectedFile=null;
 let previewURL=null;
 let isRunning=false;
-let cancelled=false;
 let outputURLs=[];
 
 function formatSize(bytes){
  return bytes<1048576
-  ?(bytes/1024).toFixed(1)+' KB'
-  :(bytes/1048576).toFixed(2)+' MB';
+ ?(bytes/1024).toFixed(1)+' KB'
+ :(bytes/1048576).toFixed(2)+' MB';
+}
+
+async function toBlobURL(url,type){
+ const response=await fetch(url);
+ if(!response.ok)throw new Error('Could not download engine file: '+response.status);
+ const blob=await response.blob();
+ return URL.createObjectURL(new Blob([blob],{type}));
 }
 
 function cleanOutputs(){
@@ -139,11 +144,13 @@ picker.addEventListener('change',()=>{
  }
 
  selectedFile=file;
+
  if(previewURL)URL.revokeObjectURL(previewURL);
  previewURL=URL.createObjectURL(file);
  sourcePreview.src=previewURL;
  sourcePreview.hidden=false;
  fileInfo.textContent=file.name+' · '+formatSize(file.size);
+
  cutBtn.disabled=!ffmpeg;
  statusText.textContent='Video selected. Ready.';
  cleanOutputs();
@@ -151,96 +158,100 @@ picker.addEventListener('change',()=>{
 
 loadBtn.addEventListener('click',async()=>{
  if(ffmpeg)return;
+
  loadBtn.disabled=true;
- engineStatus.textContent='Downloading FFmpeg engine. Please wait...';
- statusText.textContent='Loading video engine...';
+ engineStatus.textContent='Downloading FFmpeg engine files...';
+
+ let coreURL=null;
+ let wasmURL=null;
+ let workerURL=null;
 
  try{
-  if(!window.FFmpeg || !window.FFmpeg.createFFmpeg){
-   throw new Error('FFmpeg library could not be loaded. Check your internet connection and refresh.');
+  if(!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg){
+   throw new Error('FFmpeg library could not load. Check your internet connection and refresh.');
   }
 
-  const {createFFmpeg}=FFmpeg;
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+  const workerBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 
-  ffmpeg=createFFmpeg({
-   log:true,
-   corePath:'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
-   progress:({ratio})=>{
-    if(isRunning){
-     progressBar.style.width=Math.min(100,Math.max(0,ratio*100))+'%';
-     progressText.textContent=Math.round(ratio*100)+'%';
-    }
+  engineStatus.textContent='Downloading video engine. Please wait...';
+
+  coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
+  wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+  workerURL=await toBlobURL(workerBase+'/814.ffmpeg.js','text/javascript');
+
+  ffmpeg=new FFmpegWASM.FFmpeg();
+
+  ffmpeg.on('log',({message})=>{
+   statusText.textContent=message;
+  });
+
+  ffmpeg.on('progress',({progress})=>{
+   if(isRunning){
+    const value=Math.max(0,Math.min(100,Math.round(progress*100)));
+    progressBar.style.width=value+'%';
+    progressText.textContent=value+'%';
    }
   });
 
-  await ffmpeg.load();
+  await ffmpeg.load({
+   coreURL:coreURL,
+   wasmURL:wasmURL,
+   classWorkerURL:workerURL
+  });
 
   engineStatus.textContent='FFmpeg engine loaded successfully!';
   statusText.textContent='Engine ready. Select your video.';
   loadBtn.textContent='Engine Loaded ✓';
   cutBtn.disabled=!selectedFile;
+
  }catch(error){
   ffmpeg=null;
   loadBtn.disabled=false;
   engineStatus.textContent='Engine loading failed: '+error.message;
-  statusText.textContent='Please refresh and try again.';
- }
-});
-
-cancelBtn.addEventListener('click',()=>{
- if(!isRunning)return;
- cancelled=true;
- cancelBtn.disabled=true;
- statusText.textContent='Cancellation requested. Waiting for current operation...';
+ } 
 });
 
 cutBtn.addEventListener('click',async()=>{
  if(!ffmpeg||!selectedFile||isRunning)return;
 
- const duration=Number(document.getElementById('clipDuration').value);
- const videoDuration=sourcePreview.duration;
-
- if(!Number.isFinite(videoDuration)||videoDuration<=0){
+ if(!Number.isFinite(sourcePreview.duration)||sourcePreview.duration<=0){
   statusText.textContent='Could not read video duration.';
   return;
  }
 
  isRunning=true;
- cancelled=false;
  cutBtn.disabled=true;
- cancelBtn.disabled=false;
  picker.disabled=true;
  cleanOutputs();
 
- const inputName='viralcut_input';
+ const duration=Number(document.getElementById('clipDuration').value);
+ const videoDuration=sourcePreview.duration;
+ const totalClips=Math.ceil(videoDuration/duration);
+
  const extension=(selectedFile.name.split('.').pop()||'mp4')
-  .toLowerCase().replace(/[^a-z0-9]/g,'');
- const inputFile=inputName+'.'+extension;
+ .toLowerCase().replace(/[^a-z0-9]/g,'');
+
+ const inputName='input_video.'+extension;
 
  try{
-  statusText.textContent='Copying video into FFmpeg memory...';
+  statusText.textContent='Loading video into processing memory...';
   progressBar.style.width='0%';
   progressText.textContent='0%';
 
-  const bytes=new Uint8Array(await selectedFile.arrayBuffer());
-  ffmpeg.FS('writeFile',inputFile,bytes);
-
-  const totalClips=Math.ceil(videoDuration/duration);
-  results.innerHTML='';
+  const data=new Uint8Array(await selectedFile.arrayBuffer());
+  await ffmpeg.writeFile(inputName,data);
 
   for(let i=0;i<totalClips;i++){
-   if(cancelled)break;
-
    const start=i*duration;
    const actualLength=Math.min(duration,videoDuration-start);
    const outputName='viralcut_clip_'+(i+1)+'.mp4';
 
-   statusText.textContent='Creating clip '+(i+1)+' of '+totalClips+
-    ' · '+Math.floor(start)+'s to '+Math.floor(start+actualLength)+'s';
+   statusText.textContent='Creating clip '+(i+1)+' of '+totalClips+'...';
 
-   const exitCode=await ffmpeg.run(
+   await ffmpeg.exec([
     '-ss',String(start),
-    '-i',inputFile,
+    '-i',inputName,
     '-t',String(actualLength),
     '-map','0:v:0',
     '-map','0:a?',
@@ -249,16 +260,13 @@ cutBtn.addEventListener('click',async()=>{
     '-crf','28',
     '-c:a','aac',
     '-b:a','96k',
-    '-movflags','+faststart',
     '-threads','1',
+    '-movflags','+faststart',
     outputName
-   );
+   ]);
 
-   if(cancelled)break;
-   if(exitCode!==0)throw new Error('FFmpeg failed while creating clip '+(i+1));
-
-   const data=ffmpeg.FS('readFile',outputName);
-   const blob=new Blob([data],{type:'video/mp4'});
+   const output=await ffmpeg.readFile(outputName);
+   const blob=new Blob([output.buffer],{type:'video/mp4'});
    const url=URL.createObjectURL(blob);
    outputURLs.push(url);
 
@@ -281,29 +289,21 @@ cutBtn.addEventListener('click',async()=>{
    card.append(heading,video,document.createElement('br'),link);
    results.appendChild(card);
 
-   ffmpeg.FS('unlink',outputName);
+   await ffmpeg.deleteFile(outputName);
 
    progressBar.style.width=((i+1)/totalClips*100)+'%';
    progressText.textContent=Math.round((i+1)/totalClips*100)+'%';
   }
 
-  if(cancelled){
-   statusText.textContent='Processing cancelled. Completed clips remain available.';
-  }else{
-   statusText.textContent='Finished! '+totalClips+' clip(s) created.';
-  }
+  statusText.textContent='Finished! '+totalClips+' clip(s) created.';
 
  }catch(error){
-  statusText.textContent='Processing error: '+error.message+
-   '. Try a smaller video or shorter test.';
+  statusText.textContent='Cutting failed: '+error.message+
+   '. Try a smaller video.';
  }finally{
-  try{
-   if(ffmpeg&&ffmpeg.isLoaded())ffmpeg.FS('unlink',inputFile);
-  }catch(e){}
-
+  try{await ffmpeg.deleteFile(inputName);}catch(e){}
   isRunning=false;
   cutBtn.disabled=!ffmpeg||!selectedFile;
-  cancelBtn.disabled=true;
   picker.disabled=false;
  }
 });
