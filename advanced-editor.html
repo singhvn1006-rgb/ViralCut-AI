@@ -209,7 +209,7 @@ let sourceFile=null;
 let videoDuration=0;
 let videoURL=null;
 let downloadURL=null;
-
+let generatedSubtitles = [];
 fileInput.addEventListener("change",()=>{
  const file=fileInput.files[0];
  if(!file)return;
@@ -351,7 +351,17 @@ exportBtn.addEventListener("click",async()=>{
     link.textContent="Download Edited MP4";
     downloads.appendChild(link);
    },
-   {aspectRatio:"original",fit:"cover"}
+   {
+  aspectRatio: "original",
+  fit: "cover",
+  overlay: {
+    subtitles: generatedSubtitles,
+    fontSize: 32,
+    color: "#ffffff",
+    position: "bottom"
+  }
+   }
+
   );
 
   status.textContent=
