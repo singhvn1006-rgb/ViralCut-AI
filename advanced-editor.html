@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ViralCut AI - Advanced Editor</title>
+
 <style>
 * {
   box-sizing: border-box;
@@ -24,11 +25,13 @@ main {
 }
 
 h1 {
+  color: #62a5ff;
   font-size: 22px;
   margin: 5px 0 10px;
 }
 
 h2 {
+  color: #62a5ff;
   font-size: 17px;
   margin: 8px 0;
 }
@@ -72,6 +75,7 @@ h3 {
   font-weight: bold;
   text-shadow: 2px 2px 4px black;
   pointer-events: none;
+  overflow-wrap: anywhere;
 }
 
 label {
@@ -108,11 +112,20 @@ input[type="file"] {
   width: 100%;
 }
 
+input[type="checkbox"] {
+  width: auto;
+  transform: scale(1.2);
+}
+
 button {
   background: #2477ed;
   color: white;
   border: 0;
   font-weight: bold;
+}
+
+button:disabled {
+  opacity: 0.5;
 }
 
 #subtitleList {
@@ -131,6 +144,18 @@ progress {
   height: 9px;
 }
 
+#downloads a {
+  display: inline-block;
+  color: #8fc0ff;
+  margin: 10px 3px;
+}
+
+.mute-control {
+  display: block;
+  padding: 8px 3px;
+  font-size: 14px;
+}
+
 @media (max-width: 600px) {
   body {
     padding: 7px;
@@ -147,22 +172,32 @@ progress {
 }
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>ViralCut AI</h1>
-<h2>Advanced Video Trimming</h2>
+<h2>Advanced Video Editor</h2>
 
 <div class="card">
-<h3>1. Upload MP4 Video</h3>
-<input id="fileInput" type="file" accept="video/mp4,video/*">
-<div class="video-wrap">
-  <video id="preview" controls playsinline></video>
-  <div id="subtitleOverlay"></div>
+  <h3>1. Upload Video</h3>
+
+  <input
+    id="fileInput"
+    type="file"
+    accept="video/mp4,video/*"
+  >
+
+  <div class="video-wrap">
+    <video id="preview" controls playsinline></video>
+    <div id="subtitleOverlay"></div>
+  </div>
+
+  <p id="duration">Video duration: --</p>
 </div>
-<p id="duration">Video duration: --</p>
-</div>
- <div class="card">
-  <h3>3. Text Overlay</h3>
+
+<div class="card">
+  <h3>2. Text Overlay</h3>
 
   <label>Enter Text</label>
   <input
@@ -196,25 +231,55 @@ progress {
 </div>
 
 <div class="card">
-<h3>2. Select Video Portion</h3>
-<label>Start Time (seconds)</label>
-<input id="startTime" type="number" min="0" value="0" step="0.1">
+  <h3>3. Select Video Portion</h3>
 
-<label>End Time (seconds)</label>
-<input id="endTime" type="number" min="0" value="0" step="0.1">
+  <label>Start Time (seconds)</label>
+  <input
+    id="startTime"
+    type="number"
+    min="0"
+    value="0"
+    step="0.1"
+  >
 
-<button id="previewBtn">Preview Selected Portion</button>
+  <label>End Time (seconds)</label>
+  <input
+    id="endTime"
+    type="number"
+    min="0"
+    value="0"
+    step="0.1"
+  >
+
+  <button id="previewBtn">
+    Preview Selected Portion
+  </button>
 </div>
 
 <div class="card">
-<h3>3. Export Edited Video</h3>
-<button id="exportBtn" disabled>Export MP4</button>
-<progress id="progress" value="0" max="100" style="width:100%"></progress>
-<p id="status">Upload a video to begin.</p>
-<div id="downloads"></div>
+  <h3>4. Export Edited Video</h3>
+
+  <label class="mute-control">
+    <input type="checkbox" id="muteAudio">
+    Mute Original Audio
+  </label>
+
+  <button id="exportBtn" disabled>
+    Export MP4
+  </button>
+
+  <progress
+    id="progress"
+    value="0"
+    max="100"
+  ></progress>
+
+  <p id="status">Upload a video to begin.</p>
+  <div id="downloads"></div>
 </div>
+
 <div class="card">
-  <h3>4. AI Auto Subtitles</h3>
+  <h3>5. AI Auto Subtitles</h3>
 
   <button id="subtitleBtn">
     Generate Auto Subtitles
@@ -226,77 +291,177 @@ progress {
 
   <div id="subtitleList"></div>
 </div>
+
 </main>
 
 <script type="module">
-import {exportSelectedMoments}
+
+import { exportSelectedMoments }
 from "./auto-clip-engine.js";
-import {generateSubtitles}
+
+import { generateSubtitles }
 from "./subtitle-engine.js";
-const fileInput=document.getElementById("fileInput");
-const preview=document.getElementById("preview");
-const durationText=document.getElementById("duration");
-const startInput=document.getElementById("startTime");
-const endInput=document.getElementById("endTime");
-const previewBtn=document.getElementById("previewBtn");
-const exportBtn=document.getElementById("exportBtn");
-const progress=document.getElementById("progress");
-const status=document.getElementById("status");
-const downloads=document.getElementById("downloads");
-const subtitleBtn=document.getElementById("subtitleBtn");
-const subtitleStatus=document.getElementById("subtitleStatus");
-const subtitleList=document.getElementById("subtitleList");
- const subtitleOverlay =
-document.getElementById("subtitleOverlay");
+
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const durationText = document.getElementById("duration");
+
+const startInput = document.getElementById("startTime");
+const endInput = document.getElementById("endTime");
+
+const previewBtn = document.getElementById("previewBtn");
+const exportBtn = document.getElementById("exportBtn");
+
+const progress = document.getElementById("progress");
+const status = document.getElementById("status");
+const downloads = document.getElementById("downloads");
+
+const subtitleBtn = document.getElementById("subtitleBtn");
+const subtitleStatus = document.getElementById("subtitleStatus");
+const subtitleList = document.getElementById("subtitleList");
+
+const subtitleOverlay =
+  document.getElementById("subtitleOverlay");
+
+const overlayText = document.getElementById("overlayText");
+const textColor = document.getElementById("textColor");
+const textSize = document.getElementById("textSize");
+const textPosition = document.getElementById("textPosition");
+
+const muteAudio = document.getElementById("muteAudio");
+
+let sourceFile = null;
+let videoDuration = 0;
+let videoURL = null;
+let downloadURL = null;
 
 let activeSubtitles = [];
+let generatedSubtitles = [];
 
-preview.addEventListener("timeupdate", () => {
+function updatePreviewText() {
   const current = activeSubtitles.find(item =>
-    preview.currentTime >= item.start &&
-    preview.currentTime <= item.end
+    preview.currentTime >= Number(item.start) &&
+    preview.currentTime < Number(item.end)
   );
 
-  subtitleOverlay.textContent = current ? current.text : "";
-});
-let sourceFile=null;
-let videoDuration=0;
-let videoURL=null;
-let downloadURL=null;
-let generatedSubtitles = [];
-fileInput.addEventListener("change",()=>{
- const file=fileInput.files[0];
- if(!file)return;
+  subtitleOverlay.textContent =
+    current ? current.text : overlayText.value;
 
- if(videoURL)URL.revokeObjectURL(videoURL);
- sourceFile=file;
- videoURL=URL.createObjectURL(file);
- preview.src=videoURL;
- downloads.innerHTML="";
- exportBtn.disabled=true;
- status.textContent="Loading video...";
+  subtitleOverlay.style.color = textColor.value;
+  subtitleOverlay.style.fontSize =
+    (Number(textSize.value) || 32) + "px";
+
+  subtitleOverlay.style.top =
+    textPosition.value === "top" ? "12%" : "";
+
+  subtitleOverlay.style.bottom =
+    textPosition.value === "bottom" ? "12%" : "";
+
+  subtitleOverlay.style.transform =
+    textPosition.value === "center"
+      ? "translateY(-50%)"
+      : "none";
+
+  subtitleOverlay.style.top =
+    textPosition.value === "center"
+      ? "50%"
+      : textPosition.value === "top"
+        ? "12%"
+        : "";
+}
+
+preview.addEventListener("timeupdate", updatePreviewText);
+
+overlayText.addEventListener("input", updatePreviewText);
+textColor.addEventListener("input", updatePreviewText);
+textSize.addEventListener("input", updatePreviewText);
+textPosition.addEventListener("change", updatePreviewText);
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+
+  if (!file) return;
+
+  if (videoURL) {
+    URL.revokeObjectURL(videoURL);
+  }
+
+  sourceFile = file;
+  videoURL = URL.createObjectURL(file);
+
+  preview.src = videoURL;
+
+  downloads.innerHTML = "";
+  subtitleList.innerHTML = "";
+
+  activeSubtitles = [];
+  generatedSubtitles = [];
+
+  exportBtn.disabled = true;
+
+  status.textContent = "Loading video...";
+  subtitleStatus.textContent =
+    "Video loaded. Generate subtitles when ready.";
 });
 
-preview.addEventListener("loadedmetadata",()=>{
- videoDuration=preview.duration;
- startInput.value=0;
- endInput.value=videoDuration.toFixed(1);
- endInput.max=videoDuration;
- durationText.textContent=
- "Video duration: "+videoDuration.toFixed(1)+" seconds";
- exportBtn.disabled=false;
- status.textContent="Video ready for editing.";
+preview.addEventListener("loadedmetadata", () => {
+  videoDuration = preview.duration;
+
+  startInput.value = 0;
+  endInput.value = videoDuration.toFixed(1);
+  endInput.max = videoDuration;
+
+  durationText.textContent =
+    "Video duration: " + videoDuration.toFixed(1) + " seconds";
+
+  exportBtn.disabled = false;
+
+  status.textContent = "Video ready for editing.";
+
+  updatePreviewText();
+});
+
+previewBtn.addEventListener("click", () => {
+  const start = Number(startInput.value);
+  const end = Number(endInput.value);
+
+  if (!sourceFile) {
+    status.textContent = "Upload a video first.";
+    return;
+  }
+
+  if (
+    start < 0 ||
+    end <= start ||
+    end > videoDuration
+  ) {
+    status.textContent = "Invalid start or end time.";
+    return;
+  }
+
+  preview.currentTime = start;
+  preview.play();
+
+  preview.ontimeupdate = () => {
+    if (preview.currentTime >= end) {
+      preview.pause();
+      preview.ontimeupdate = null;
+    }
+  };
 });
 
 subtitleBtn.addEventListener("click", async () => {
   if (!sourceFile) {
-    subtitleStatus.textContent = "Please upload a video first.";
+    subtitleStatus.textContent =
+      "Please upload a video first.";
     return;
   }
 
   subtitleBtn.disabled = true;
   subtitleList.innerHTML = "";
-  subtitleStatus.textContent = "Starting AI subtitle generation...";
+
+  subtitleStatus.textContent =
+    "Starting AI subtitle generation...";
 
   try {
     const subtitles = await generateSubtitles(
@@ -305,21 +470,25 @@ subtitleBtn.addEventListener("click", async () => {
         subtitleStatus.textContent = message;
       }
     );
-    activeSubtitles = subtitles;
 
-    if (!subtitles || subtitles.length === 0) {
-      subtitleStatus.textContent = "No speech subtitles detected.";
+    activeSubtitles = subtitles || [];
+    generatedSubtitles = subtitles || [];
+
+    if (generatedSubtitles.length === 0) {
+      subtitleStatus.textContent =
+        "No speech subtitles detected.";
       return;
     }
 
-    subtitles.forEach(item => {
+    generatedSubtitles.forEach(item => {
       const row = document.createElement("div");
       row.className = "card";
 
       const time = document.createElement("p");
+
       time.textContent =
-        item.start.toFixed(2) + "s - " +
-        item.end.toFixed(2) + "s";
+        Number(item.start).toFixed(2) + "s - " +
+        Number(item.end).toFixed(2) + "s";
 
       const caption = document.createElement("p");
       caption.textContent = item.text;
@@ -336,103 +505,111 @@ subtitleBtn.addEventListener("click", async () => {
     });
 
     subtitleStatus.textContent =
-      "Subtitles generated: " + subtitles.length;
+      "Subtitles generated: " + generatedSubtitles.length;
+
+    updatePreviewText();
 
   } catch (error) {
     subtitleStatus.textContent =
       "Subtitle error: " + error.message;
+
   } finally {
     subtitleBtn.disabled = false;
   }
 });
 
-previewBtn.addEventListener("click",()=>{
- const start=Number(startInput.value);
- const end=Number(endInput.value);
+exportBtn.addEventListener("click", async () => {
+  if (!sourceFile) return;
 
- if(!sourceFile){
-  status.textContent="Upload a video first.";
-  return;
- }
+  const start = Number(startInput.value);
+  const end = Number(endInput.value);
 
- if(start<0||end<=start||end>videoDuration){
-  status.textContent="Invalid start or end time.";
-  return;
- }
-
- preview.currentTime=start;
- preview.play();
- preview.ontimeupdate=()=>{
-  if(preview.currentTime>=end){
-   preview.pause();
-   preview.ontimeupdate=null;
+  if (
+    start < 0 ||
+    end <= start ||
+    end > videoDuration
+  ) {
+    status.textContent =
+      "Please check the selected time range.";
+    return;
   }
- };
-});
 
-exportBtn.addEventListener("click",async()=>{
- if(!sourceFile)return;
+  exportBtn.disabled = true;
+  progress.value = 0;
+  downloads.innerHTML = "";
 
- const start=Number(startInput.value);
- const end=Number(endInput.value);
+  status.textContent = "Exporting edited video...";
 
- if(start<0||end<=start||end>videoDuration){
-  status.textContent="Please check the selected time range.";
-  return;
- }
+  try {
+    const result = await exportSelectedMoments(
+      sourceFile,
+      [{ start, end, score: 0, index: 1 }],
 
- exportBtn.disabled=true;
- progress.value=0;
- downloads.innerHTML="";
- status.textContent="Exporting edited video...";
+      info => {
+        progress.value = info.overallProgress;
 
- try{
-  const result=await exportSelectedMoments(
-   sourceFile,
-   [{start,end,score:0,index:1}],
-   info=>{
-    progress.value=info.overallProgress;
-    status.textContent=
-    "Exporting: "+Math.round(info.overallProgress)+"%";
-   },
-   async clip=>{
-    if(downloadURL)URL.revokeObjectURL(downloadURL);
-    downloadURL=URL.createObjectURL(clip.blob);
+        status.textContent =
+          "Exporting: " +
+          Math.round(info.overallProgress) + "%";
+      },
 
-    const link=document.createElement("a");
-    link.href=downloadURL;
-    link.download="ViralCut-AI-Edited.mp4";
-    link.textContent="Download Edited MP4";
-    downloads.appendChild(link);
-   },
-   {
-  aspectRatio: "original",
-  fit: "cover",
-  overlay: {
-    subtitles: generatedSubtitles,
-    fontSize: 32,
-    color: "#ffffff",
-    position: "bottom"
+      async clip => {
+        if (downloadURL) {
+          URL.revokeObjectURL(downloadURL);
+        }
+
+        downloadURL = URL.createObjectURL(clip.blob);
+
+        const link = document.createElement("a");
+
+        link.href = downloadURL;
+        link.download = "ViralCut-AI-Edited.mp4";
+        link.textContent = "Download Edited MP4";
+
+        downloads.appendChild(link);
+      },
+
+      {
+        aspectRatio: "original",
+        fit: "cover",
+
+        mute: muteAudio.checked,
+
+        overlay: {
+          text: overlayText.value,
+          subtitles: generatedSubtitles,
+          fontSize: Number(textSize.value) || 32,
+          color: textColor.value,
+          position: textPosition.value
+        }
+      }
+    );
+
+    status.textContent =
+      "Export completed! " +
+      result.totalClips + " MP4 created.";
+
+    progress.value = 100;
+
+  } catch (error) {
+    status.textContent =
+      "Export error: " + error.message;
+
+  } finally {
+    exportBtn.disabled = false;
   }
-   }
-
-  );
-
-  status.textContent=
-  "Export completed! "+result.totalClips+" MP4 created.";
-  progress.value=100;
-
- }catch(error){
-  status.textContent="Export error: "+error.message;
- }finally{
-  exportBtn.disabled=false;
- }
 });
 
-window.addEventListener("pagehide",()=>{
- if(videoURL)URL.revokeObjectURL(videoURL);
- if(downloadURL)URL.revokeObjectURL(downloadURL);
+window.addEventListener("pagehide", () => {
+  if (videoURL) {
+    URL.revokeObjectURL(videoURL);
+  }
+
+  if (downloadURL) {
+    URL.revokeObjectURL(downloadURL);
+  }
 });
+
 </script>
 </body>
 </html>
