@@ -9,6 +9,30 @@ import {
   Mp4OutputFormat
 } from "https://esm.sh/mediabunny";
 
+const PRESETS = {
+  original: null,
+  "9:16": { width: 1080, height: 1920 },
+  "16:9": { width: 1920, height: 1080 },
+  "1:1": { width: 1080, height: 1080 }
+};
+
+function validateMoment(moment, index, duration) {
+  const start = Number(moment.start);
+  const end = Number(moment.end);
+
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(end) ||
+    start < 0 ||
+    end <= start ||
+    end > duration + 0.5
+  ) {
+    throw new Error("Invalid scene time: " + (index + 1));
+  }
+
+  return { start, end };
+}
+
 export async function exportSelectedMoments(
   file,
   moments,
@@ -20,185 +44,142 @@ export async function exportSelectedMoments(
     throw new Error("Original video is missing.");
   }
 
-  if (!Array.isArray(moments) || moments.length === 0) {
-    throw new Error("No video moments selected.");
+  if (!Array.isArray(moments) || !moments.length) {
+    throw new Error("Select at least one scene.");
   }
 
-  const total = moments.length;
+  const ratio = options.aspectRatio || "original";
+
+  if (!Object.prototype.hasOwnProperty.call(PRESETS, ratio)) {
+    throw new Error("Unsupported aspect ratio.");
+  }
+
+  const preset = PRESETS[ratio];
+
   let completed = 0;
+  const total = moments.length;
 
-  const presets = {
-    original: null,
-    "9:16": { width: 1080, height: 1920 },
-    "16:9": { width: 1920, height: 1080 },
-    "1:1": { width: 1080, height: 1080 }
-  };
+  // Read source video metadata
+  const metadataInput = new Input({
+    source: new BlobSource(file),
+    formats: ALL_FORMATS
+  });
 
-  const selectedRatio = options.aspectRatio || "original";
-  const preset = presets[selectedRatio];
+  const duration = await metadataInput.computeDuration();
+
+  if (!Number.isFinite(duration) || duration <= 0) {
+    throw new Error("Could not read video duration.");
+  }
 
   for (let i = 0; i < total; i++) {
     const moment = moments[i];
+    const { start, end } = validateMoment(
+      moment,
+      i,
+      duration
+    );
 
-    const start = Number(moment.start);
-    const end = Number(moment.end);
+    let input;
+    let output;
+    let conversion;
 
-    if (
-      !Number.isFinite(start) ||
-      !Number.isFinite(end) ||
-      start < 0 ||
-      end <= start
-    ) {
-      throw new Error("Invalid time range in moment " + (i + 1));
-    }
+    try {
+      input = new Input({
+        source: new BlobSource(file),
+        formats: ALL_FORMATS
+      });
 
-    const input = new Input({
-      source: new BlobSource(file),
-      formats: ALL_FORMATS
-    });
+      output = new Output({
+        format: new Mp4OutputFormat(),
+        target: new BufferTarget()
+      });
 
-    const output = new Output({
-      format: new Mp4OutputFormat(),
-      target: new BufferTarget()
-    });
+      const conversionOptions = {
+        input,
+        output,
+        tracks: "primary",
+        trim: { start, end }
+      };
 
-    const overlay = options.overlay || {};
+      if (options.mute) {
+        conversionOptions.audio = { discard: true };
+      }
 
-    const hasOverlay =
-      Boolean(overlay.text) ||
-      (Array.isArray(overlay.subtitles) &&
-        overlay.subtitles.length > 0);
-
-    let overlayCanvas = null;
-    let overlayCtx = null;
-
-    const conversion = await Conversion.init({
-      input,
-      output,
-      tracks: "primary",
-      trim: { start, end },
-
-      audio: options.mute
-        ? { discard: true }
-        : undefined,
-
-      video: (preset || hasOverlay) ? {
-        ...(preset ? {
+      // Re-encode only when aspect ratio conversion is requested.
+      if (preset) {
+        conversionOptions.video = {
           width: preset.width,
           height: preset.height,
-          fit: options.fit || "cover"
-        } : {}),
+          fit: options.fit || "contain",
+          forceTranscode: true,
+          hardwareAcceleration: "no-preference"
+        };
+      }
 
-        forceTranscode: true,
-        hardwareAcceleration: "no-preference",
+      conversion = await Conversion.init(conversionOptions);
 
-        process: hasOverlay ? (sample) => {
-          const width = sample.displayWidth;
-          const height = sample.displayHeight;
+      if (!conversion.isValid) {
+        throw new Error(
+          "Video format cannot be converted for scene " + (i + 1)
+        );
+      }
 
-          if (!overlayCanvas) {
-            overlayCanvas = new OffscreenCanvas(width, height);
-            overlayCtx = overlayCanvas.getContext("2d");
-          }
+      conversion.onProgress = value => {
+        if (onProgress) {
+          onProgress({
+            clip: i + 1,
+            totalClips: total,
+            progress: value,
+            overallProgress:
+              ((completed + value) / total) * 100,
+            start,
+            end,
+            score: moment.score
+          });
+        }
+      };
 
-          overlayCtx.clearRect(0, 0, width, height);
-          sample.draw(overlayCtx, 0, 0);
+      await conversion.execute();
 
-          const clipTime = sample.timestamp + start;
+      const buffer = output.target.buffer;
 
-          const activeSubtitle = Array.isArray(overlay.subtitles)
-            ? overlay.subtitles.find(item =>
-                clipTime >= Number(item.start) &&
-                clipTime < Number(item.end)
-              )
-            : null;
+      if (!buffer || buffer.byteLength === 0) {
+        throw new Error("Empty MP4 generated.");
+      }
 
-          const displayText = activeSubtitle
-            ? activeSubtitle.text
-            : overlay.text;
+      const blob = new Blob([buffer], {
+        type: "video/mp4"
+      });
 
-          if (displayText) {
-            const size = Number(overlay.fontSize) || 32;
-            const margin = size * 1.5;
-
-            let y = height - margin;
-
-            if (overlay.position === "top") {
-              y = margin;
-            } else if (overlay.position === "center") {
-              y = height / 2;
-            }
-
-            overlayCtx.font = `bold ${size}px Arial`;
-            overlayCtx.textAlign = "center";
-            overlayCtx.textBaseline = "middle";
-            overlayCtx.fillStyle = overlay.color || "#ffffff";
-            overlayCtx.shadowColor = "#000000";
-            overlayCtx.shadowBlur = 5;
-
-            overlayCtx.fillText(
-              displayText,
-              width / 2,
-              y,
-              width * 0.9
-            );
-          }
-
-          return overlayCanvas;
-        } : undefined
-      } : undefined
-    });
-
-    if (!conversion.isValid) {
-      throw new Error(
-        "Cannot export moment " + (i + 1) +
-        ". Unsupported video or audio format."
-      );
-    }
-
-    conversion.onProgress = value => {
-      if (onProgress) {
-        onProgress({
-          clip: i + 1,
-          totalClips: total,
-          progress: value,
-          overallProgress:
-            ((completed + value) / total) * 100,
+      if (onClip) {
+        await onClip({
+          blob,
+          index: i + 1,
           start,
           end,
-          score: moment.score
+          score: moment.score,
+          totalClips: total,
+          aspectRatio: ratio
         });
       }
-    };
 
-    await conversion.execute();
+      completed++;
 
-    const buffer = output.target.buffer;
-
-    if (!buffer || !buffer.byteLength) {
-      throw new Error("Clip " + (i + 1) + " is empty.");
+    } catch (error) {
+      throw new Error(
+        "Scene " + (i + 1) + " export failed: " +
+        (error.message || "Unknown encoding error")
+      );
+    } finally {
+      if (conversion && typeof conversion.cancel === "function") {
+        // No action needed after completed conversion.
+      }
     }
-
-    const blob = new Blob([buffer], {
-      type: "video/mp4"
-    });
-
-    if (onClip) {
-      await onClip({
-        blob,
-        index: i + 1,
-        start,
-        end,
-        score: moment.score,
-        totalClips: total
-      });
-    }
-
-    completed++;
   }
 
   return {
     completed: true,
-    totalClips: completed
+    totalClips: completed,
+    aspectRatio: ratio
   };
 }
