@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViralCut AI - Advanced Editor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:#f5f7ff;
+ font-family:Arial,sans-serif;padding:18px
+}
+main{max-width:760px;margin:auto}
+h1{color:#62a5ff}
+.card{
+ background:#151d2d;padding:16px;
+ border-radius:14px;margin:15px 0
+}
+input,button{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:9px;border:1px solid #39445c;
+ background:#202b40;color:white
+}
+button{background:#2477ed;border:0;font-weight:bold}
+video{width:100%;margin-top:12px;border-radius:10px}
+small{color:#aebbd0}
+#status{color:#70d99b;overflow-wrap:anywhere}
+a{color:#70b5ff}
+</style>
+</head>
+<body>
+<main>
+<h1>ViralCut AI</h1>
+<h2>Advanced Video Trimming</h2>
+
+<div class="card">
+<h3>1. Upload MP4 Video</h3>
+<input id="fileInput" type="file" accept="video/mp4,video/*">
+<video id="preview" controls playsinline></video>
+<p id="duration">Video duration: --</p>
+</div>
+
+<div class="card">
+<h3>2. Select Video Portion</h3>
+<label>Start Time (seconds)</label>
+<input id="startTime" type="number" min="0" value="0" step="0.1">
+
+<label>End Time (seconds)</label>
+<input id="endTime" type="number" min="0" value="0" step="0.1">
+
+<button id="previewBtn">Preview Selected Portion</button>
+</div>
+
+<div class="card">
+<h3>3. Export Edited Video</h3>
+<button id="exportBtn" disabled>Export MP4</button>
+<progress id="progress" value="0" max="100" style="width:100%"></progress>
+<p id="status">Upload a video to begin.</p>
+<div id="downloads"></div>
+</div>
+
+</main>
+
+<script type="module">
+import {exportSelectedMoments}
+from "./auto-clip-engine.js";
+
+const fileInput=document.getElementById("fileInput");
+const preview=document.getElementById("preview");
+const durationText=document.getElementById("duration");
+const startInput=document.getElementById("startTime");
+const endInput=document.getElementById("endTime");
+const previewBtn=document.getElementById("previewBtn");
+const exportBtn=document.getElementById("exportBtn");
+const progress=document.getElementById("progress");
+const status=document.getElementById("status");
+const downloads=document.getElementById("downloads");
+
+let sourceFile=null;
+let videoDuration=0;
+let videoURL=null;
+let downloadURL=null;
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ sourceFile=file;
+ videoURL=URL.createObjectURL(file);
+ preview.src=videoURL;
+ downloads.innerHTML="";
+ exportBtn.disabled=true;
+ status.textContent="Loading video...";
+});
+
+preview.addEventListener("loadedmetadata",()=>{
+ videoDuration=preview.duration;
+ startInput.value=0;
+ endInput.value=videoDuration.toFixed(1);
+ endInput.max=videoDuration;
+ durationText.textContent=
+ "Video duration: "+videoDuration.toFixed(1)+" seconds";
+ exportBtn.disabled=false;
+ status.textContent="Video ready for editing.";
+});
+
+previewBtn.addEventListener("click",()=>{
+ const start=Number(startInput.value);
+ const end=Number(endInput.value);
+
+ if(!sourceFile){
+  status.textContent="Upload a video first.";
+  return;
+ }
+
+ if(start<0||end<=start||end>videoDuration){
+  status.textContent="Invalid start or end time.";
+  return;
+ }
+
+ preview.currentTime=start;
+ preview.play();
+ preview.ontimeupdate=()=>{
+  if(preview.currentTime>=end){
+   preview.pause();
+   preview.ontimeupdate=null;
+  }
+ };
+});
+
+exportBtn.addEventListener("click",async()=>{
+ if(!sourceFile)return;
+
+ const start=Number(startInput.value);
+ const end=Number(endInput.value);
+
+ if(start<0||end<=start||end>videoDuration){
+  status.textContent="Please check the selected time range.";
+  return;
+ }
+
+ exportBtn.disabled=true;
+ progress.value=0;
+ downloads.innerHTML="";
+ status.textContent="Exporting edited video...";
+
+ try{
+  const result=await exportSelectedMoments(
+   sourceFile,
+   [{start,end,score:0,index:1}],
+   info=>{
+    progress.value=info.overallProgress;
+    status.textContent=
+    "Exporting: "+Math.round(info.overallProgress)+"%";
+   },
+   async clip=>{
+    if(downloadURL)URL.revokeObjectURL(downloadURL);
+    downloadURL=URL.createObjectURL(clip.blob);
+
+    const link=document.createElement("a");
+    link.href=downloadURL;
+    link.download="ViralCut-AI-Edited.mp4";
+    link.textContent="Download Edited MP4";
+    downloads.appendChild(link);
+   },
+   {aspectRatio:"original",fit:"cover"}
+  );
+
+  status.textContent=
+  "Export completed! "+result.totalClips+" MP4 created.";
+  progress.value=100;
+
+ }catch(error){
+  status.textContent="Export error: "+error.message;
+ }finally{
+  exportBtn.disabled=false;
+ }
+});
+
+window.addEventListener("pagehide",()=>{
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ if(downloadURL)URL.revokeObjectURL(downloadURL);
+});
+</script>
+</body>
+</html>
