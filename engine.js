@@ -9,7 +9,13 @@ import {
   Mp4OutputFormat
 } from "https://esm.sh/mediabunny";
 
-export async function cutIntoClips(file, clipDuration, onProgress, onClip) {
+export async function cutIntoClips(
+  file,
+  clipDuration,
+  onProgress,
+  onClip,
+  options = {}
+) {
   if (!file || !file.size) {
     throw new Error("Video file is missing.");
   }
@@ -31,7 +37,12 @@ export async function cutIntoClips(file, clipDuration, onProgress, onClip) {
 
   const totalClips = Math.ceil(totalDuration / clipDuration);
 
-  for (let index = 0; index < totalClips; index++) {
+  const startIndex = Math.max(
+    0,
+    Math.min(totalClips, Number(options.startIndex) || 0)
+  );
+
+  for (let index = startIndex; index < totalClips; index++) {
     const start = index * clipDuration;
     const end = Math.min(start + clipDuration, totalDuration);
 
@@ -49,24 +60,23 @@ export async function cutIntoClips(file, clipDuration, onProgress, onClip) {
       input,
       output,
       tracks: "primary",
-      trim: {
-        start,
-        end
-      }
+      trim: { start, end }
     });
 
     if (!conversion.isValid) {
       throw new Error(
-        "This video cannot be processed with the available browser codecs."
+        "Unsupported video or audio codec."
       );
     }
 
-    conversion.onProgress = (progress) => {
+    conversion.onProgress = (value) => {
       if (onProgress) {
         onProgress({
           clip: index + 1,
           totalClips,
-          progress
+          progress: value,
+          overallProgress:
+            ((index + value) / totalClips) * 100
         });
       }
     };
@@ -75,7 +85,7 @@ export async function cutIntoClips(file, clipDuration, onProgress, onClip) {
 
     const buffer = output.target.buffer;
 
-    if (!buffer || buffer.byteLength === 0) {
+    if (!buffer || !buffer.byteLength) {
       throw new Error("Generated clip is empty.");
     }
 
@@ -88,10 +98,14 @@ export async function cutIntoClips(file, clipDuration, onProgress, onClip) {
         blob,
         index: index + 1,
         start,
-        end
+        end,
+        totalClips
       });
     }
   }
 
-  return totalClips;
+  return {
+    totalClips,
+    completed: true
+  };
 }
