@@ -13,16 +13,20 @@
 <h1>ViralCut AI</h1>
 
 <div class="card">
-<h2>Video Processing</h2>
-<p id="status">Preparing video...</p>
+<h2>Long Video Processing</h2>
+<p id="status">Checking your video...</p>
 
 <progress id="progress" value="0" max="100"
 style="width:100%;height:18px"></progress>
 
 <p id="counter"></p>
+<p id="saved"></p>
+
 <button id="startBtn" disabled>Start Processing</button>
+
 <a class="primary-button secondary-button"
 href="editor.html">Back to Editor</a>
+
 <a id="resultsLink" class="primary-button"
 href="results.html" hidden>View Results</a>
 </div>
@@ -34,8 +38,13 @@ import { cutIntoClips } from "./engine.js";
 const status = document.getElementById("status");
 const progress = document.getElementById("progress");
 const counter = document.getElementById("counter");
+const saved = document.getElementById("saved");
 const startBtn = document.getElementById("startBtn");
 const resultsLink = document.getElementById("resultsLink");
+
+let currentFile;
+let settings;
+let checkpoint;
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -45,37 +54,26 @@ function openDB() {
   });
 }
 
-async function getVideo() {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const request = db.transaction("videos")
-      .objectStore("videos").get("sourceVideo");
-
-    request.onsuccess = () => {
-      db.close();
-      resolve(request.result);
-    };
-
-    request.onerror = () => {
-      db.close();
-      reject(request.error);
-    };
-  });
-}
-
-async function saveClip(blob, index) {
+async function dbAction(action, key, value) {
   const db = await openDB();
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction("videos", "readwrite");
-    tx.objectStore("videos").put(blob, "clip_" + index);
+    const store = tx.objectStore("videos");
 
-    tx.oncomplete = () => {
-      db.close();
-      resolve();
-    };
+    let request;
 
+    if (action === "get") request = store.get(key);
+    if (action === "put") request = store.put(value, key);
+    if (action === "delete") request = store.delete(key);
+    if (action === "keys") request = store.getAllKeys();
+
+    if (request) {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }
+
+    tx.oncomplete = () => db.close();
     tx.onerror = () => {
       db.close();
       reject(tx.error);
@@ -84,18 +82,16 @@ async function saveClip(blob, index) {
 }
 
 async function clearOldClips() {
+  const keys = await dbAction("keys");
+
   const db = await openDB();
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction("videos", "readwrite");
     const store = tx.objectStore("videos");
-    const request = store.getAllKeys();
 
-    request.onsuccess = () => {
-      request.result
-        .filter(key => String(key).startsWith("clip_"))
-        .forEach(key => store.delete(key));
-    };
+    keys.filter(key => String(key).startsWith("clip_"))
+      .forEach(key => store.delete(key));
 
     tx.oncomplete = () => {
       db.close();
@@ -109,18 +105,42 @@ async function clearOldClips() {
   });
 }
 
+function sameVideo(a, b) {
+  return a &&
+    a.name === b.name &&
+    a.size === b.size &&
+    a.lastModified === b.lastModified;
+}
+
 async function prepare() {
   try {
-    const file = await getVideo();
-    const settings = JSON.parse(
+    currentFile = await dbAction("get", "sourceVideo");
+    settings = JSON.parse(
       sessionStorage.getItem("clipSettings") || "null"
     );
 
-    if (!file || !settings) {
-      throw new Error("Video or editing settings are missing.");
+    if (!currentFile || !settings) {
+      throw new Error("Upload a video and select settings first.");
     }
 
-    status.textContent = "Video ready: " + file.name;
+    checkpoint = await dbAction("get", "processingCheckpoint");
+
+    if (!sameVideo(checkpoint?.file, currentFile) ||
+        checkpoint?.duration !== Number(settings.duration)) {
+      checkpoint = null;
+    }
+
+    if (checkpoint) {
+      status.textContent = "Previous progress found. You can resume.";
+      saved.textContent =
+        "Already completed: " + checkpoint.nextIndex + " clips.";
+      startBtn.textContent = "Resume Processing";
+    } else {
+      status.textContent = "Video ready: " + currentFile.name;
+      saved.textContent = "Ready to start processing.";
+      startBtn.textContent = "Start Processing";
+    }
+
     startBtn.disabled = false;
 
   } catch (error) {
@@ -131,47 +151,79 @@ async function prepare() {
 startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   resultsLink.hidden = true;
-  progress.value = 0;
 
   try {
-    const file = await getVideo();
-    const settings = JSON.parse(
-      sessionStorage.getItem("clipSettings") || "null"
-    );
+    if (!checkpoint) {
+      await clearOldClips();
 
-    if (!file || !settings) {
-      throw new Error("Video or settings missing.");
+      checkpoint = {
+        file: {
+          name: currentFile.name,
+          size: currentFile.size,
+          lastModified: currentFile.lastModified
+        },
+        duration: Number(settings.duration),
+        nextIndex: 0
+      };
+
+      await dbAction("put", "processingCheckpoint", checkpoint);
     }
 
-    status.textContent = "Preparing clips...";
-    await clearOldClips();
+    const startIndex = checkpoint.nextIndex;
 
-    const total = await cutIntoClips(
-      file,
+    status.textContent = "Processing video clips...";
+
+    const result = await cutIntoClips(
+      currentFile,
       Number(settings.duration),
-      (data) => {
-        const overall =
-          ((data.clip - 1 + data.progress) /
-          data.totalClips) * 100;
 
-        progress.value = overall;
+      data => {
+        progress.value = data.overallProgress || 0;
+
         counter.textContent =
           "Clip " + data.clip + " of " + data.totalClips;
       },
-      async (clip) => {
-        await saveClip(clip.blob, clip.index);
-      }
+
+      async clip => {
+        await dbAction(
+          "put",
+          "clip_" + clip.index,
+          clip.blob
+        );
+
+        checkpoint.nextIndex = clip.index;
+
+        await dbAction(
+          "put",
+          "processingCheckpoint",
+          checkpoint
+        );
+
+        saved.textContent =
+          "Saved successfully: " + clip.index + " clips.";
+      },
+
+      { startIndex }
     );
 
+    await dbAction("delete", "processingCheckpoint");
+
+    checkpoint = null;
     progress.value = 100;
+
     status.textContent = "Processing completed!";
-    counter.textContent = total + " clips created.";
+    counter.textContent = result.totalClips + " clips created.";
+    saved.textContent = "All clips saved on this device.";
+
     resultsLink.hidden = false;
 
   } catch (error) {
-    status.textContent = "Processing failed: " + error.message;
-    counter.textContent =
-      "Try a smaller MP4 file or a browser-supported video.";
+    status.textContent = "Processing paused or failed: " + error.message;
+    saved.textContent =
+      "Your last successfully saved clips are preserved. Try Resume Processing.";
+
+    checkpoint = await dbAction("get", "processingCheckpoint");
+    startBtn.textContent = "Resume Processing";
     startBtn.disabled = false;
   }
 });
