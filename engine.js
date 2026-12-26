@@ -84,12 +84,14 @@ export async function cutIntoClips(
     });
 
     const conversion = await Conversion.init({
-      input,
-      output,
-      tracks: "primary",
-      trim: { start, end },
+  input,
+  output,
+  tracks: "primary",
+  trim: { start, end },
 
-
+  video: {
+    hardwareAcceleration: "prefer-hardware"
+  }
     });
 
     if (!conversion.isValid) {
