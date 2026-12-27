@@ -1,4 +1,4 @@
-const CACHE_NAME = "viralcut-ai-v2";
+const CACHE_NAME = "viralcut-ai-v3";
 
 const FILES_TO_CACHE = [
   "./",
