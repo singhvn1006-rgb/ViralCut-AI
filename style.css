@@ -23,7 +23,6 @@
 }
 
 * { box-sizing: border-box; }
-
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -49,7 +48,6 @@ body {
   padding-bottom: 24px;
 }
 
-/* ── HEADER ── */
 .app-header { padding: 16px 4px 26px; }
 .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 20px; }
 .nav-brand { display: flex; align-items: center; gap: 10px; }
@@ -68,7 +66,6 @@ body {
 .hero h1 span { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero p { margin: 0 auto; color: var(--text-muted); font-size: 15px; max-width: 420px; }
 
-/* ── PANELS ── */
 .panel {
   background: var(--bg-card); border: 1px solid var(--line);
   border-radius: var(--radius-xl); padding: 22px; margin-bottom: 20px;
@@ -86,7 +83,6 @@ body {
 .section-heading h2 { font-size: 18px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.01em; }
 .section-heading p { font-size: 13px; margin: 0; color: var(--text-muted); }
 
-/* ── UPLOAD ── */
 .upload-area {
   display: flex; min-height: 160px; flex-direction: column;
   justify-content: center; align-items: center; gap: 10px;
@@ -120,7 +116,6 @@ body {
   border-radius: var(--radius-md); margin-top: 12px; display: block;
 }
 
-/* ── RATIO OPTIONS ── */
 .ratio-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .ratio-option {
   position: relative; display: flex; min-height: 128px; flex-direction: column;
@@ -146,7 +141,6 @@ body {
 .ratio-option strong { font-size: 14px; font-weight: 600; }
 .ratio-option small { font-size: 11.5px; color: var(--text-dim); }
 
-/* ── CLIP SETTINGS ── */
 .clip-settings {
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 16px; border-radius: var(--radius-md);
@@ -155,7 +149,6 @@ body {
 }
 .clip-settings strong { color: var(--text); font-weight: 600; }
 
-/* ── GENERATE BUTTON ── */
 .generate-button {
   width: 100%; min-height: 58px; border: 0;
   border-radius: var(--radius-md); background: var(--gradient-primary);
@@ -169,7 +162,6 @@ body {
 .generate-button:not(:disabled):active { transform: translateY(0); }
 .generate-button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 
-/* ── PROGRESS ── */
 .progress-info { display: flex; justify-content: space-between; margin-top: 18px; color: var(--text-muted); font-size: 13px; font-weight: 500; }
 progress {
   width: 100%; height: 8px; margin: 10px 0 4px;
@@ -180,7 +172,6 @@ progress::-webkit-progress-bar { background: var(--bg-elevated); border-radius: 
 progress::-webkit-progress-value { background: var(--gradient-primary); border-radius: 999px; transition: width 0.3s ease; }
 progress::-moz-progress-bar { background: var(--gradient-primary); border-radius: 999px; }
 
-/* ── STATUS ── */
 .status-message {
   margin-top: 14px; margin-bottom: 0; padding: 13px 15px;
   border-radius: var(--radius-sm); background: var(--bg-elevated);
@@ -188,7 +179,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
   font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere;
 }
 
-/* ── CLIPS ── */
 .clips-container { display: flex; flex-direction: column; gap: 14px; }
 .empty-state {
   padding: 40px 16px; text-align: center;
@@ -220,7 +210,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
 .clip-virality.medium { background: rgba(255, 193, 87, 0.18); border-color: rgba(255, 193, 87, 0.5); color: #ffdc99; }
 .clip-virality.low { background: rgba(140, 155, 184, 0.18); border-color: rgba(140, 155, 184, 0.4); color: var(--text-muted); }
 
-/* ── VIDEO WRAPPER + OVERLAY ── */
 .clip-video-wrapper {
   position: relative; width: 100%; background: #000;
   border-radius: var(--radius-sm); overflow: hidden; line-height: 0;
@@ -257,7 +246,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 225, 0, 0.5);
 }
 
-/* ── CAPTIONS SECTION ── */
 .clip-captions {
   margin-top: 14px; padding-top: 14px;
   border-top: 1px solid var(--line-soft);
@@ -335,6 +323,25 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
 .caption-generate-btn:active:not(:disabled) { transform: scale(0.99); }
 .caption-generate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
+.caption-ass-btn {
+  width: 100%; min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid rgba(74, 123, 255, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(74, 123, 255, 0.15);
+  color: #a6c4ff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.caption-ass-btn:hover {
+  background: rgba(74, 123, 255, 0.25);
+  border-color: #4a7bff;
+}
+.caption-ass-btn:active { transform: scale(0.99); }
+
 .caption-status {
   margin: 10px 0 0; padding: 10px 12px;
   border-radius: var(--radius-sm);
@@ -344,7 +351,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
   line-height: 1.5; overflow-wrap: anywhere;
 }
 
-/* Loading pulse (Sub-Phase 1B) */
 .caption-status.loading {
   animation: captionPulse 1.4s ease-in-out infinite;
 }
@@ -354,7 +360,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
   50% { opacity: 0.55; }
 }
 
-/* ── METADATA ── */
 .clip-metadata {
   margin-top: 14px; padding-top: 14px;
   border-top: 1px solid var(--line-soft);
@@ -374,7 +379,6 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
   font-style: italic; line-height: 1.4;
 }
 
-/* ── DOWNLOAD ── */
 .clip-card a {
   display: block; margin-top: 14px; padding: 13px;
   text-align: center; border-radius: var(--radius-sm);
@@ -385,17 +389,14 @@ progress::-moz-progress-bar { background: var(--gradient-primary); border-radius
 }
 .clip-card a:hover { transform: translateY(-1px); box-shadow: var(--shadow-glow); }
 
-/* ── FOOTER ── */
 footer {
   padding: 20px 15px 10px; text-align: center;
   color: var(--text-dim); font-size: 12px;
 }
 footer p { margin: 0; }
 
-/* ── UTILITIES ── */
 [hidden] { display: none !important; }
 
-/* ── RESPONSIVE ── */
 @media (max-width: 420px) {
   body { padding: 12px; font-size: 14px; }
   .app-header { padding: 12px 2px 20px; }
@@ -421,7 +422,6 @@ footer p { margin: 0; }
   .hero h1 { font-size: 40px; }
 }
 
-/* ── ACCESSIBILITY ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
