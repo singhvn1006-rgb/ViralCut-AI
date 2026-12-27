@@ -1,3 +1,16 @@
+/*
+ * ViralCut AI
+ * Caption renderer for video overlay
+ *
+ * Sub-Phase 1C — placeholder caption rendering
+ *
+ * HONESTY NOTE:
+ * - Words are placeholder data with fake timing, not real transcription.
+ * - Real transcription (Whisper WASM) comes in Sub-Phase 1B.
+ * - Downloaded MP4 does NOT have captions baked in.
+ *   (Caption is a CSS overlay shown only during preview.)
+ */
+
 export function generatePlaceholderWords(duration, language) {
   const text = language === "hinglish"
     ? "Sample Hinglish caption demo"
