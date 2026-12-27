@@ -1,4 +1,11 @@
 import { generateClips } from "./clip-engine.js";
+import {
+  generatePlaceholderWords,
+  createOverlay,
+  updateOverlay,
+  updateOverlayTime,
+  getVideoDuration
+} from "./caption-renderer.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -7,8 +14,8 @@ let sourceUrl = null;
 let busy = false;
 let clipUrls = [];
 
-// Caption state per clip, indexed by clip number (1-based).
-// Sub-Phase 1B transcription engine will read/write this Map.
+// Caption state per clip (1-based index).
+// Sub-Phase 1B will populate words/text from real transcription.
 const captionStates = new Map();
 
 const videoInput = $("videoFile");
@@ -104,7 +111,7 @@ function getOrCreateCaptionState(index) {
   return captionStates.get(index);
 }
 
-function buildCaptionSection(state) {
+function buildCaptionSection(state, video, overlay) {
   const section = document.createElement("div");
   section.className = "clip-captions";
 
@@ -114,7 +121,7 @@ function buildCaptionSection(state) {
   heading.textContent = "📝 Captions";
   section.appendChild(heading);
 
-  // Preview elements (must exist before updatePreview runs)
+  // Preview box (from 1A — kept for quick style preview)
   const previewBox = document.createElement("div");
   previewBox.className = "caption-preview";
   previewBox.dataset.position = state.style.position;
@@ -141,6 +148,14 @@ function buildCaptionSection(state) {
     previewText.style.color = state.style.color;
   }
 
+  async function regeneratePlaceholder() {
+    const duration = await getVideoDuration(video);
+    state.words = generatePlaceholderWords(duration, state.language);
+    state.text = state.words.map((w) => w.word).join(" ");
+    updateOverlay(overlay, state);
+    updatePreview();
+  }
+
   // ── Language row ──
   const langRow = document.createElement("div");
   langRow.className = "caption-row";
@@ -164,10 +179,14 @@ function buildCaptionSection(state) {
     radio.name = radioGroupName;
     radio.value = lang;
     radio.checked = state.language === lang;
-    radio.addEventListener("change", () => {
+    radio.addEventListener("change", async () => {
       if (radio.checked) {
         state.language = lang;
-        updatePreview();
+        if (state.status === "ready") {
+          await regeneratePlaceholder();
+        } else {
+          updatePreview();
+        }
       }
     });
 
@@ -207,6 +226,7 @@ function buildCaptionSection(state) {
   sizeInput.addEventListener("input", () => {
     state.style.fontSize = Number(sizeInput.value);
     updatePreview();
+    updateOverlay(overlay, state);
   });
   sizeItem.append(sizeLabel, sizeInput);
 
@@ -223,6 +243,7 @@ function buildCaptionSection(state) {
   colorInput.addEventListener("input", () => {
     state.style.color = colorInput.value;
     updatePreview();
+    updateOverlay(overlay, state);
   });
   colorItem.append(colorLabel, colorInput);
 
@@ -244,6 +265,7 @@ function buildCaptionSection(state) {
   posSelect.addEventListener("change", () => {
     state.style.position = posSelect.value;
     updatePreview();
+    updateOverlay(overlay, state);
   });
   posItem.append(posLabel, posSelect);
 
@@ -265,11 +287,22 @@ function buildCaptionSection(state) {
   statusEl.className = "caption-status";
   statusEl.hidden = true;
 
-  genBtn.addEventListener("click", () => {
-    statusEl.textContent =
-      "Caption transcription will be added in the next update. " +
-      "Your language and style preferences are saved for when it's ready.";
+  genBtn.addEventListener("click", async () => {
+    if (state.status === "generating") return;
+
+    state.status = "generating";
     statusEl.hidden = false;
+    statusEl.textContent = "Generating demo captions...";
+
+    // Simulate processing delay (mimics future 1B flow)
+    await new Promise((r) => setTimeout(r, 800));
+
+    await regeneratePlaceholder();
+    state.status = "ready";
+
+    statusEl.textContent =
+      "Demo captions shown on video. Real transcription (Whisper) coming in next update. " +
+      "Note: Download MP4 does not include captions yet.";
   });
 
   section.appendChild(genBtn);
@@ -305,21 +338,40 @@ function showClip(blob, index, metadata) {
     header.appendChild(badge);
   }
 
+  // Video wrapper + overlay
+  const videoWrapper = document.createElement("div");
+  videoWrapper.className = "clip-video-wrapper";
+
   const video = document.createElement("video");
   video.src = url;
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";
 
+  const overlay = createOverlay();
+
+  videoWrapper.appendChild(video);
+  videoWrapper.appendChild(overlay);
+
+  // Caption state + section
   const captionState = getOrCreateCaptionState(index);
-  const captionSection = buildCaptionSection(captionState);
+  const captionSection = buildCaptionSection(captionState, video, overlay);
+
+  // Overlay time sync
+  video.addEventListener("timeupdate", () => {
+    updateOverlayTime(overlay, captionState, video.currentTime);
+  });
+
+  video.addEventListener("seeked", () => {
+    updateOverlayTime(overlay, captionState, video.currentTime);
+  });
 
   const download = document.createElement("a");
   download.href = url;
   download.download = `ViralCut-Clip-${index}.mp4`;
   download.textContent = "⬇ Download MP4";
 
-  const children = [header, video, captionSection];
+  const children = [header, videoWrapper, captionSection];
 
   if (metadata) {
     children.push(buildMetadataBlock(metadata));
