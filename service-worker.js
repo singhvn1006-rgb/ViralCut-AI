@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "viralcut-ai-v1";
+const CACHE_NAME = "viralcut-ai-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -8,6 +7,7 @@ const FILES_TO_CACHE = [
   "./app.js",
   "./ai-engine.js",
   "./clip-engine.js",
+  "./metadata-engine.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
