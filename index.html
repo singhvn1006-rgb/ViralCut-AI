@@ -1,36 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080808">
-<meta name="mobile-web-app-capable" content="yes">
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d18">
-  <title>ViralCut AI</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ViralCut AI — Turn Long Videos Into Viral Clips</title>
+
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
   <link rel="stylesheet" href="./style.css">
 </head>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("ViralCut AI PWA Ready"))
-      .catch((error) => console.error("PWA Error:", error));
-  });
-}
-</script>
 
 <body>
   <main class="app">
 
     <header class="app-header">
-      <div class="brand-icon">✂</div>
-      <h1>ViralCut <span>AI</span></h1>
-      <p>Turn long videos into viral clips</p>
+      <nav class="top-nav">
+        <div class="nav-brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="6" cy="18" r="3"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+            </svg>
+          </span>
+          <span class="brand-name">ViralCut <span class="brand-ai">AI</span></span>
+        </div>
+      </nav>
+
+      <div class="hero">
+        <h1>Turn Long Videos Into <span>Viral Clips</span></h1>
+        <p>AI finds the best moments, cuts them into short clips, and gets them ready to share.</p>
+      </div>
     </header>
 
     <section class="panel">
@@ -43,7 +63,22 @@ if ("serviceWorker" in navigator) {
       </div>
 
       <label class="upload-area" for="videoFile">
-        <span class="upload-icon">＋</span>
+        <span class="upload-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </span>
         <strong>Choose Video</strong>
         <small>MP4, MOV and other video formats</small>
       </label>
@@ -163,15 +198,15 @@ if ("serviceWorker" in navigator) {
   </main>
 
   <script type="module" src="./app.js"></script>
+
   <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("ViralCut AI PWA Ready"))
-      .catch((error) => console.error("PWA Error:", error));
-  });
-}
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(() => console.log("ViralCut AI PWA Ready"))
+          .catch((error) => console.error("PWA Error:", error));
+      });
+    }
+  </script>
 </body>
 </html>
-
