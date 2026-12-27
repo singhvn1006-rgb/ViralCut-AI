@@ -5,6 +5,10 @@ import {
   updateOverlayTime
 } from "./caption-renderer.js";
 import { transcribeClipBlob } from "./transcription-engine.js";
+import {
+  buildAssFile,
+  downloadAssFile
+} from "./subtitle-engine.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -108,7 +112,7 @@ function getOrCreateCaptionState(index) {
   return captionStates.get(index);
 }
 
-function buildCaptionSection(state, video, overlay, blob) {
+function buildCaptionSection(state, video, overlay, blob, clipIndex) {
   const section = document.createElement("div");
   section.className = "clip-captions";
 
@@ -171,12 +175,12 @@ function buildCaptionSection(state, video, overlay, blob) {
         state.language = lang;
 
         if (state.status !== "idle") {
-          // Language changed — clear previous transcription
           state.words = [];
           state.text = "";
           state.status = "idle";
           updateOverlay(overlay, state);
           statusEl.hidden = true;
+          assBtn.hidden = true;
           genBtn.textContent = "✨ Generate Captions";
         }
 
@@ -205,7 +209,6 @@ function buildCaptionSection(state, video, overlay, blob) {
   const styleControls = document.createElement("div");
   styleControls.className = "caption-style";
 
-  // Font size
   const sizeItem = document.createElement("label");
   sizeItem.className = "caption-style-item";
   const sizeLabel = document.createElement("span");
@@ -224,7 +227,6 @@ function buildCaptionSection(state, video, overlay, blob) {
   });
   sizeItem.append(sizeLabel, sizeInput);
 
-  // Color
   const colorItem = document.createElement("label");
   colorItem.className = "caption-style-item";
   const colorLabel = document.createElement("span");
@@ -241,7 +243,6 @@ function buildCaptionSection(state, video, overlay, blob) {
   });
   colorItem.append(colorLabel, colorInput);
 
-  // Position
   const posItem = document.createElement("label");
   posItem.className = "caption-style-item";
   const posLabel = document.createElement("span");
@@ -280,6 +281,35 @@ function buildCaptionSection(state, video, overlay, blob) {
   statusEl.className = "caption-status";
   statusEl.hidden = true;
 
+  // ── ASS download button (new in 1C-final) ──
+  const assBtn = document.createElement("button");
+  assBtn.type = "button";
+  assBtn.className = "caption-ass-btn";
+  assBtn.textContent = "📄 Download .ass Subtitles";
+  assBtn.hidden = true;
+
+  assBtn.addEventListener("click", () => {
+    if (state.status !== "ready" || !state.words.length) {
+      return;
+    }
+
+    const dims = {
+      width: video.videoWidth || 720,
+      height: video.videoHeight || 1280
+    };
+
+    const assContent = buildAssFile(state, dims);
+
+    if (!assContent) {
+      statusEl.hidden = false;
+      statusEl.textContent =
+        "❌ Could not generate ASS file — captions not ready.";
+      return;
+    }
+
+    downloadAssFile(assContent, `ViralCut-Clip-${clipIndex}.ass`);
+  });
+
   genBtn.addEventListener("click", async () => {
     if (state.status === "generating") return;
 
@@ -288,9 +318,10 @@ function buildCaptionSection(state, video, overlay, blob) {
     statusEl.classList.add("loading");
     statusEl.textContent = "⏳ Starting transcription...";
     genBtn.disabled = true;
+    assBtn.hidden = true;
 
     try {
-      const langCode = state.language === "hinglish" ? "en" : "en";
+      const langCode = "en";
 
       const result = await transcribeClipBlob(blob, {
         language: langCode,
@@ -332,6 +363,7 @@ function buildCaptionSection(state, video, overlay, blob) {
         `✅ Transcription complete (${state.words.length} words).${langNote}`;
 
       genBtn.textContent = "🔄 Regenerate Captions";
+      assBtn.hidden = false;
     } catch (error) {
       console.error("Transcription failed:", error);
       state.status = "error";
@@ -346,6 +378,7 @@ function buildCaptionSection(state, video, overlay, blob) {
   });
 
   section.appendChild(genBtn);
+  section.appendChild(assBtn);
   section.appendChild(statusEl);
 
   return section;
@@ -397,7 +430,8 @@ function showClip(blob, index, metadata) {
     captionState,
     video,
     overlay,
-    blob
+    blob,
+    index
   );
 
   video.addEventListener("timeupdate", () => {
