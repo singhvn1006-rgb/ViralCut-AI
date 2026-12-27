@@ -564,9 +564,201 @@ progress::-moz-progress-bar {
   display: block;
 }
 
+/* ──────────────────────────────────────
+   CAPTIONS (new in Sub-Phase 1A)
+   ────────────────────────────────────── */
+
+.clip-captions {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.caption-heading {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.caption-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.caption-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.caption-language {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.caption-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-soft);
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  user-select: none;
+}
+
+.caption-radio:hover {
+  border-color: #3d4f75;
+}
+
+.caption-radio input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.caption-radio:has(input:checked) {
+  background: rgba(118, 87, 255, 0.15);
+  border-color: var(--accent-light);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.caption-style {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.caption-style-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caption-style-label {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.caption-size,
+.caption-color,
+.caption-position {
+  width: 100%;
+  height: 34px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.caption-color {
+  padding: 2px;
+  cursor: pointer;
+}
+
+.caption-position {
+  cursor: pointer;
+}
+
+.caption-preview {
+  margin-top: 4px;
+  margin-bottom: 12px;
+  min-height: 100px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: #000;
+  border: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.caption-preview[data-position="top"] {
+  justify-content: flex-start;
+}
+
+.caption-preview[data-position="middle"] {
+  justify-content: center;
+}
+
+.caption-preview[data-position="bottom"] {
+  justify-content: flex-end;
+}
+
+.caption-preview-text {
+  margin: 0;
+  text-align: center;
+  line-height: 1.3;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  word-wrap: break-word;
+}
+
+.caption-preview-empty {
+  font-style: italic;
+  font-weight: 400 !important;
+}
+
+.caption-generate-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(169, 154, 255, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(118, 87, 255, 0.15);
+  color: var(--accent-light);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.caption-generate-btn:hover {
+  background: rgba(118, 87, 255, 0.25);
+  border-color: var(--accent-light);
+}
+
+.caption-generate-btn:active {
+  transform: scale(0.99);
+}
+
+.caption-status {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(118, 87, 255, 0.1);
+  border: 1px solid rgba(169, 154, 255, 0.25);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ──────────────────────────────────────
+   METADATA
+   ────────────────────────────────────── */
+
 .clip-metadata {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -602,9 +794,13 @@ progress::-moz-progress-bar {
   line-height: 1.4;
 }
 
+/* ──────────────────────────────────────
+   DOWNLOAD BUTTON
+   ────────────────────────────────────── */
+
 .clip-card a {
   display: block;
-  margin-top: 12px;
+  margin-top: 14px;
   padding: 13px;
   text-align: center;
   border-radius: var(--radius-sm);
@@ -697,6 +893,16 @@ footer p {
 
   .ratio-option {
     min-height: 118px;
+  }
+
+  .caption-preview {
+    min-height: 90px;
+  }
+}
+
+@media (min-width: 500px) {
+  .caption-style {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
