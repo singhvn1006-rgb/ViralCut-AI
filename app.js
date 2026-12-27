@@ -1,11 +1,10 @@
 import { generateClips } from "./clip-engine.js";
 import {
-  generatePlaceholderWords,
   createOverlay,
   updateOverlay,
-  updateOverlayTime,
-  getVideoDuration
+  updateOverlayTime
 } from "./caption-renderer.js";
+import { transcribeClipBlob } from "./transcription-engine.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,8 +13,6 @@ let sourceUrl = null;
 let busy = false;
 let clipUrls = [];
 
-// Caption state per clip (1-based index).
-// Sub-Phase 1B will populate words/text from real transcription.
 const captionStates = new Map();
 
 const videoInput = $("videoFile");
@@ -111,17 +108,15 @@ function getOrCreateCaptionState(index) {
   return captionStates.get(index);
 }
 
-function buildCaptionSection(state, video, overlay) {
+function buildCaptionSection(state, video, overlay, blob) {
   const section = document.createElement("div");
   section.className = "clip-captions";
 
-  // Heading
   const heading = document.createElement("h4");
   heading.className = "caption-heading";
   heading.textContent = "📝 Captions";
   section.appendChild(heading);
 
-  // Preview box (from 1A — kept for quick style preview)
   const previewBox = document.createElement("div");
   previewBox.className = "caption-preview";
   previewBox.dataset.position = state.style.position;
@@ -148,14 +143,6 @@ function buildCaptionSection(state, video, overlay) {
     previewText.style.color = state.style.color;
   }
 
-  async function regeneratePlaceholder() {
-    const duration = await getVideoDuration(video);
-    state.words = generatePlaceholderWords(duration, state.language);
-    state.text = state.words.map((w) => w.word).join(" ");
-    updateOverlay(overlay, state);
-    updatePreview();
-  }
-
   // ── Language row ──
   const langRow = document.createElement("div");
   langRow.className = "caption-row";
@@ -179,14 +166,21 @@ function buildCaptionSection(state, video, overlay) {
     radio.name = radioGroupName;
     radio.value = lang;
     radio.checked = state.language === lang;
-    radio.addEventListener("change", async () => {
-      if (radio.checked) {
+    radio.addEventListener("change", () => {
+      if (radio.checked && state.language !== lang) {
         state.language = lang;
-        if (state.status === "ready") {
-          await regeneratePlaceholder();
-        } else {
-          updatePreview();
+
+        if (state.status !== "idle") {
+          // Language changed — clear previous transcription
+          state.words = [];
+          state.text = "";
+          state.status = "idle";
+          updateOverlay(overlay, state);
+          statusEl.hidden = true;
+          genBtn.textContent = "✨ Generate Captions";
         }
+
+        updatePreview();
       }
     });
 
@@ -273,7 +267,6 @@ function buildCaptionSection(state, video, overlay) {
   styleRow.append(styleLabel, styleControls);
   section.appendChild(styleRow);
 
-  // Preview (initial render)
   updatePreview();
   section.appendChild(previewBox);
 
@@ -292,17 +285,64 @@ function buildCaptionSection(state, video, overlay) {
 
     state.status = "generating";
     statusEl.hidden = false;
-    statusEl.textContent = "Generating demo captions...";
+    statusEl.classList.add("loading");
+    statusEl.textContent = "⏳ Starting transcription...";
+    genBtn.disabled = true;
 
-    // Simulate processing delay (mimics future 1B flow)
-    await new Promise((r) => setTimeout(r, 800));
+    try {
+      const langCode = state.language === "hinglish" ? "en" : "en";
 
-    await regeneratePlaceholder();
-    state.status = "ready";
+      const result = await transcribeClipBlob(blob, {
+        language: langCode,
+        onStatus: (msg) => {
+          statusEl.textContent = msg;
+        },
+        onProgress: (data) => {
+          if (
+            data &&
+            data.status === "progress" &&
+            typeof data.progress === "number"
+          ) {
+            statusEl.textContent =
+              `📥 Downloading model: ${Math.round(data.progress)}%`;
+          }
+        }
+      });
 
-    statusEl.textContent =
-      "Demo captions shown on video. Real transcription (Whisper) coming in next update. " +
-      "Note: Download MP4 does not include captions yet.";
+      if (!result.words || result.words.length === 0) {
+        throw new Error(
+          "No speech detected in this clip. Try a clip with clearer audio."
+        );
+      }
+
+      state.words = result.words;
+      state.text = result.text;
+      state.status = "ready";
+
+      updateOverlay(overlay, state);
+      updatePreview();
+
+      const langNote =
+        state.language === "hinglish"
+          ? " Note: Hinglish accuracy is limited with whisper-tiny — Hindi words may appear as English approximations."
+          : "";
+
+      statusEl.classList.remove("loading");
+      statusEl.textContent =
+        `✅ Transcription complete (${state.words.length} words).${langNote}`;
+
+      genBtn.textContent = "🔄 Regenerate Captions";
+    } catch (error) {
+      console.error("Transcription failed:", error);
+      state.status = "error";
+
+      statusEl.classList.remove("loading");
+      statusEl.textContent =
+        "❌ Transcription failed: " +
+        (error.message || String(error));
+    } finally {
+      genBtn.disabled = false;
+    }
   });
 
   section.appendChild(genBtn);
@@ -338,7 +378,6 @@ function showClip(blob, index, metadata) {
     header.appendChild(badge);
   }
 
-  // Video wrapper + overlay
   const videoWrapper = document.createElement("div");
   videoWrapper.className = "clip-video-wrapper";
 
@@ -353,11 +392,14 @@ function showClip(blob, index, metadata) {
   videoWrapper.appendChild(video);
   videoWrapper.appendChild(overlay);
 
-  // Caption state + section
   const captionState = getOrCreateCaptionState(index);
-  const captionSection = buildCaptionSection(captionState, video, overlay);
+  const captionSection = buildCaptionSection(
+    captionState,
+    video,
+    overlay,
+    blob
+  );
 
-  // Overlay time sync
   video.addEventListener("timeupdate", () => {
     updateOverlayTime(overlay, captionState, video.currentTime);
   });
