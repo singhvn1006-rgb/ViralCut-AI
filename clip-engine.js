@@ -1,5 +1,5 @@
-
 import { detectViralScenes } from "./ai-engine.js";
+import { generateMetadata } from "./metadata-engine.js";
 
 import {
   Input,
@@ -148,13 +148,13 @@ export async function generateClips(file, options = {}) {
     });
 
     const videoOptions = preset
-  ? {
-      width: preset.width,
-      height: preset.height,
-      fit: "cover",
-      forceTranscode: true
-    }
-  : undefined;
+      ? {
+          width: preset.width,
+          height: preset.height,
+          fit: "cover",
+          forceTranscode: true
+        }
+      : undefined;
 
     const conversion = await Conversion.init({
       input,
@@ -202,8 +202,10 @@ export async function generateClips(file, options = {}) {
       { type: "video/mp4" }
     );
 
+    const metadata = generateMetadata(moment);
+
     if (typeof onClip === "function") {
-      await onClip(blob, i + 1);
+      await onClip(blob, i + 1, metadata);
     }
 
     completed++;
