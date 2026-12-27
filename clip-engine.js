@@ -148,15 +148,13 @@ export async function generateClips(file, options = {}) {
     });
 
     const videoOptions = preset
-      ? {
-          width: preset.width,
-          height: preset.height,
-          fit: "cover",
-          frameRate: 24,
-          forceTranscode: true,
-          hardwareAcceleration: "prefer-software"
-        }
-      : undefined;
+  ? {
+      width: preset.width,
+      height: preset.height,
+      fit: "cover",
+      forceTranscode: true
+    }
+  : undefined;
 
     const conversion = await Conversion.init({
       input,
