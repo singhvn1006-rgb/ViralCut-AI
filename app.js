@@ -1,4 +1,3 @@
-
 import { generateClips } from "./clip-engine.js";
 
 const $ = (id) => document.getElementById(id);
@@ -41,15 +40,74 @@ function clearClips() {
   `;
 }
 
-function showClip(blob, index) {
+function viralityLevel(score) {
+  if (score >= 65) return "high";
+  if (score >= 40) return "medium";
+  return "low";
+}
+
+function buildMetadataBlock(metadata) {
+  const metaBlock = document.createElement("div");
+  metaBlock.className = "clip-metadata";
+
+  if (metadata.title) {
+    const titleEl = document.createElement("p");
+    titleEl.className = "clip-title";
+    titleEl.textContent = metadata.title;
+    metaBlock.appendChild(titleEl);
+  }
+
+  if (Array.isArray(metadata.hashtags) && metadata.hashtags.length) {
+    const tagsEl = document.createElement("div");
+    tagsEl.className = "clip-hashtags";
+
+    metadata.hashtags.forEach((tag) => {
+      const tagEl = document.createElement("span");
+      tagEl.className = "clip-hashtag";
+      tagEl.textContent = tag;
+      tagsEl.appendChild(tagEl);
+    });
+
+    metaBlock.appendChild(tagsEl);
+  }
+
+  if (metadata.isExperimental) {
+    const noteEl = document.createElement("p");
+    noteEl.className = "clip-experimental-note";
+    noteEl.textContent =
+      "Virality score and metadata are experimental — not a real view prediction.";
+    metaBlock.appendChild(noteEl);
+  }
+
+  return metaBlock;
+}
+
+function showClip(blob, index, metadata) {
   const url = URL.createObjectURL(blob);
   clipUrls.push(url);
 
   const card = document.createElement("div");
   card.className = "clip-card";
 
+  const header = document.createElement("div");
+  header.className = "clip-card-header";
+
   const heading = document.createElement("h3");
   heading.textContent = `Clip ${index}`;
+  header.appendChild(heading);
+
+  if (metadata && typeof metadata.viralityScore === "number") {
+    const badge = document.createElement("span");
+    badge.className =
+      `clip-virality ${viralityLevel(metadata.viralityScore)}`;
+
+    const emoji = metadata.viralityEmoji || "";
+    badge.textContent = `${emoji} ${metadata.viralityScore}`.trim();
+    badge.title =
+      `Experimental score (${metadata.viralityLabel || "Low"}) — not a real view prediction`;
+
+    header.appendChild(badge);
+  }
 
   const video = document.createElement("video");
   video.src = url;
@@ -62,7 +120,15 @@ function showClip(blob, index) {
   download.download = `ViralCut-Clip-${index}.mp4`;
   download.textContent = "⬇ Download MP4";
 
-  card.append(heading, video, download);
+  const children = [header, video];
+
+  if (metadata) {
+    children.push(buildMetadataBlock(metadata));
+  }
+
+  children.push(download);
+
+  card.append(...children);
 
   if (index === 1) {
     $("clips").innerHTML = "";
@@ -138,8 +204,8 @@ generateBtn.addEventListener("click", async () => {
         setProgress(percent, message);
       },
 
-      onClip(blob, index) {
-        showClip(blob, index);
+      onClip(blob, index, metadata) {
+        showClip(blob, index, metadata);
       }
     });
 
