@@ -1,35 +1,22 @@
 :root {
-  /* ── Backgrounds ── */
   --bg: #080d18;
   --bg-elevated: #0d1729;
   --bg-card: #141f34;
   --bg-card-hover: #1a2740;
-
-  /* ── Borders ── */
   --line: #2b3b59;
   --line-soft: #1f2d47;
-
-  /* ── Text ── */
   --text: #f4f7ff;
   --text-muted: #aab8d0;
   --text-dim: #8b9bb8;
-
-  /* ── Accents ── */
   --accent: #7657ff;
   --accent-light: #a99aff;
   --accent-blue: #4a7bff;
-
-  /* ── Gradients ── */
   --gradient-primary: linear-gradient(135deg, #7657ff 0%, #4a7bff 100%);
   --gradient-brand: linear-gradient(90deg, #a99aff 0%, #4a7bff 100%);
-
-  /* ── Radii ── */
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
   --radius-xl: 22px;
-
-  /* ── Shadows ── */
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
   --shadow-glow: 0 8px 32px rgba(118, 87, 255, 0.25);
@@ -66,10 +53,7 @@ body {
   padding-bottom: 24px;
 }
 
-/* ──────────────────────────────────────
-   HEADER
-   ────────────────────────────────────── */
-
+/* ── HEADER ── */
 .app-header {
   padding: 16px 4px 26px;
 }
@@ -140,10 +124,7 @@ body {
   max-width: 420px;
 }
 
-/* ──────────────────────────────────────
-   PANELS
-   ────────────────────────────────────── */
-
+/* ── PANELS ── */
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--line);
@@ -187,10 +168,7 @@ body {
   color: var(--text-muted);
 }
 
-/* ──────────────────────────────────────
-   UPLOAD
-   ────────────────────────────────────── */
-
+/* ── UPLOAD ── */
 .upload-area {
   display: flex;
   min-height: 160px;
@@ -260,10 +238,7 @@ body {
   display: block;
 }
 
-/* ──────────────────────────────────────
-   RATIO OPTIONS
-   ────────────────────────────────────── */
-
+/* ── RATIO OPTIONS ── */
 .ratio-options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -322,26 +297,10 @@ body {
   opacity: 1;
 }
 
-.vertical {
-  width: 21px;
-  height: 34px;
-}
-
-.horizontal {
-  width: 42px;
-  height: 24px;
-}
-
-.square {
-  width: 29px;
-  height: 29px;
-}
-
-.original {
-  width: 35px;
-  height: 29px;
-  border-style: dashed;
-}
+.vertical { width: 21px; height: 34px; }
+.horizontal { width: 42px; height: 24px; }
+.square { width: 29px; height: 29px; }
+.original { width: 35px; height: 29px; border-style: dashed; }
 
 .ratio-option strong {
   font-size: 14px;
@@ -353,10 +312,7 @@ body {
   color: var(--text-dim);
 }
 
-/* ──────────────────────────────────────
-   CLIP SETTINGS
-   ────────────────────────────────────── */
-
+/* ── CLIP SETTINGS ── */
 .clip-settings {
   display: flex;
   justify-content: space-between;
@@ -375,10 +331,7 @@ body {
   font-weight: 600;
 }
 
-/* ──────────────────────────────────────
-   GENERATE BUTTON
-   ────────────────────────────────────── */
-
+/* ── GENERATE BUTTON ── */
 .generate-button {
   width: 100%;
   min-height: 58px;
@@ -414,10 +367,7 @@ body {
   box-shadow: none;
 }
 
-/* ──────────────────────────────────────
-   PROGRESS
-   ────────────────────────────────────── */
-
+/* ── PROGRESS ── */
 .progress-info {
   display: flex;
   justify-content: space-between;
@@ -455,10 +405,7 @@ progress::-moz-progress-bar {
   border-radius: 999px;
 }
 
-/* ──────────────────────────────────────
-   STATUS
-   ────────────────────────────────────── */
-
+/* ── STATUS ── */
 .status-message {
   margin-top: 14px;
   margin-bottom: 0;
@@ -472,10 +419,7 @@ progress::-moz-progress-bar {
   overflow-wrap: anywhere;
 }
 
-/* ──────────────────────────────────────
-   CLIPS
-   ────────────────────────────────────── */
-
+/* ── CLIPS ── */
 .clips-container {
   display: flex;
   flex-direction: column;
@@ -557,17 +501,87 @@ progress::-moz-progress-bar {
   color: var(--text-muted);
 }
 
-.clip-card video {
+/* ── VIDEO WRAPPER + OVERLAY (NEW in 1C) ── */
+.clip-video-wrapper {
+  position: relative;
   width: 100%;
-  border-radius: var(--radius-sm);
   background: #000;
-  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  line-height: 0;
 }
 
-/* ──────────────────────────────────────
-   CAPTIONS (new in Sub-Phase 1A)
-   ────────────────────────────────────── */
+.clip-video-wrapper video {
+  width: 100%;
+  display: block;
+  background: #000;
+  border-radius: var(--radius-sm);
+}
 
+.caption-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.caption-overlay[data-position="top"] {
+  top: 8%;
+}
+
+.caption-overlay[data-position="middle"] {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.caption-overlay[data-position="bottom"] {
+  bottom: 14%;
+}
+
+.caption-words {
+  display: inline-block;
+  max-width: 95%;
+  text-align: center;
+  line-height: 1.3;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.caption-word {
+  transition: color 0.1s, opacity 0.1s, transform 0.1s;
+  display: inline-block;
+}
+
+.caption-word.future {
+  opacity: 0.55;
+}
+
+.caption-word.past {
+  opacity: 0.85;
+}
+
+.caption-word.active {
+  opacity: 1;
+  color: #ffe100;
+  transform: scale(1.12);
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(255, 225, 0, 0.5);
+}
+
+/* ── CAPTIONS SECTION ── */
 .clip-captions {
   margin-top: 14px;
   padding-top: 14px;
@@ -752,10 +766,7 @@ progress::-moz-progress-bar {
   line-height: 1.5;
 }
 
-/* ──────────────────────────────────────
-   METADATA
-   ────────────────────────────────────── */
-
+/* ── METADATA ── */
 .clip-metadata {
   margin-top: 14px;
   padding-top: 14px;
@@ -794,10 +805,7 @@ progress::-moz-progress-bar {
   line-height: 1.4;
 }
 
-/* ──────────────────────────────────────
-   DOWNLOAD BUTTON
-   ────────────────────────────────────── */
-
+/* ── DOWNLOAD ── */
 .clip-card a {
   display: block;
   margin-top: 14px;
@@ -818,10 +826,7 @@ progress::-moz-progress-bar {
   box-shadow: var(--shadow-glow);
 }
 
-/* ──────────────────────────────────────
-   FOOTER
-   ────────────────────────────────────── */
-
+/* ── FOOTER ── */
 footer {
   padding: 20px 15px 10px;
   text-align: center;
@@ -833,18 +838,12 @@ footer p {
   margin: 0;
 }
 
-/* ──────────────────────────────────────
-   UTILITIES
-   ────────────────────────────────────── */
-
+/* ── UTILITIES ── */
 [hidden] {
   display: none !important;
 }
 
-/* ──────────────────────────────────────
-   RESPONSIVE
-   ────────────────────────────────────── */
-
+/* ── RESPONSIVE ── */
 @media (max-width: 420px) {
   body {
     padding: 12px;
@@ -898,6 +897,10 @@ footer p {
   .caption-preview {
     min-height: 90px;
   }
+
+  .caption-words {
+    font-size: 20px !important;
+  }
 }
 
 @media (min-width: 500px) {
@@ -916,10 +919,7 @@ footer p {
   }
 }
 
-/* ──────────────────────────────────────
-   ACCESSIBILITY
-   ────────────────────────────────────── */
-
+/* ── ACCESSIBILITY ── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
