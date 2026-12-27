@@ -7,6 +7,10 @@ let sourceUrl = null;
 let busy = false;
 let clipUrls = [];
 
+// Caption state per clip, indexed by clip number (1-based).
+// Sub-Phase 1B transcription engine will read/write this Map.
+const captionStates = new Map();
+
 const videoInput = $("videoFile");
 const preview = $("sourcePreview");
 const videoInfo = $("videoInfo");
@@ -31,6 +35,7 @@ function setProgress(percent, message) {
 function clearClips() {
   clipUrls.forEach((url) => URL.revokeObjectURL(url));
   clipUrls = [];
+  captionStates.clear();
 
   $("clips").innerHTML = `
     <div class="empty-state">
@@ -82,6 +87,197 @@ function buildMetadataBlock(metadata) {
   return metaBlock;
 }
 
+function getOrCreateCaptionState(index) {
+  if (!captionStates.has(index)) {
+    captionStates.set(index, {
+      language: "english",
+      style: {
+        fontSize: 24,
+        color: "#ffffff",
+        position: "bottom"
+      },
+      words: [],
+      text: "",
+      status: "idle"
+    });
+  }
+  return captionStates.get(index);
+}
+
+function buildCaptionSection(state) {
+  const section = document.createElement("div");
+  section.className = "clip-captions";
+
+  // Heading
+  const heading = document.createElement("h4");
+  heading.className = "caption-heading";
+  heading.textContent = "📝 Captions";
+  section.appendChild(heading);
+
+  // Preview elements (must exist before updatePreview runs)
+  const previewBox = document.createElement("div");
+  previewBox.className = "caption-preview";
+  previewBox.dataset.position = state.style.position;
+
+  const previewText = document.createElement("p");
+  previewText.className = "caption-preview-text";
+  previewBox.appendChild(previewText);
+
+  function updatePreview() {
+    previewBox.dataset.position = state.style.position;
+
+    if (state.text) {
+      previewText.textContent = state.text;
+      previewText.classList.remove("caption-preview-empty");
+    } else {
+      const langName =
+        state.language === "hinglish" ? "Hinglish" : "English";
+      previewText.textContent =
+        `Your ${langName} captions will appear here.`;
+      previewText.classList.add("caption-preview-empty");
+    }
+
+    previewText.style.fontSize = state.style.fontSize + "px";
+    previewText.style.color = state.style.color;
+  }
+
+  // ── Language row ──
+  const langRow = document.createElement("div");
+  langRow.className = "caption-row";
+
+  const langLabel = document.createElement("span");
+  langLabel.className = "caption-label";
+  langLabel.textContent = "Language";
+
+  const langOptions = document.createElement("div");
+  langOptions.className = "caption-language";
+
+  const radioGroupName =
+    "captionLang-" + Math.random().toString(36).slice(2, 9);
+
+  ["english", "hinglish"].forEach((lang) => {
+    const radioLabel = document.createElement("label");
+    radioLabel.className = "caption-radio";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = radioGroupName;
+    radio.value = lang;
+    radio.checked = state.language === lang;
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        state.language = lang;
+        updatePreview();
+      }
+    });
+
+    const text = document.createElement("span");
+    text.textContent = lang.charAt(0).toUpperCase() + lang.slice(1);
+
+    radioLabel.append(radio, text);
+    langOptions.appendChild(radioLabel);
+  });
+
+  langRow.append(langLabel, langOptions);
+  section.appendChild(langRow);
+
+  // ── Style row ──
+  const styleRow = document.createElement("div");
+  styleRow.className = "caption-row";
+
+  const styleLabel = document.createElement("span");
+  styleLabel.className = "caption-label";
+  styleLabel.textContent = "Style";
+
+  const styleControls = document.createElement("div");
+  styleControls.className = "caption-style";
+
+  // Font size
+  const sizeItem = document.createElement("label");
+  sizeItem.className = "caption-style-item";
+  const sizeLabel = document.createElement("span");
+  sizeLabel.className = "caption-style-label";
+  sizeLabel.textContent = "Size";
+  const sizeInput = document.createElement("input");
+  sizeInput.type = "range";
+  sizeInput.min = "14";
+  sizeInput.max = "48";
+  sizeInput.value = String(state.style.fontSize);
+  sizeInput.className = "caption-size";
+  sizeInput.addEventListener("input", () => {
+    state.style.fontSize = Number(sizeInput.value);
+    updatePreview();
+  });
+  sizeItem.append(sizeLabel, sizeInput);
+
+  // Color
+  const colorItem = document.createElement("label");
+  colorItem.className = "caption-style-item";
+  const colorLabel = document.createElement("span");
+  colorLabel.className = "caption-style-label";
+  colorLabel.textContent = "Color";
+  const colorInput = document.createElement("input");
+  colorInput.type = "color";
+  colorInput.value = state.style.color;
+  colorInput.className = "caption-color";
+  colorInput.addEventListener("input", () => {
+    state.style.color = colorInput.value;
+    updatePreview();
+  });
+  colorItem.append(colorLabel, colorInput);
+
+  // Position
+  const posItem = document.createElement("label");
+  posItem.className = "caption-style-item";
+  const posLabel = document.createElement("span");
+  posLabel.className = "caption-style-label";
+  posLabel.textContent = "Position";
+  const posSelect = document.createElement("select");
+  posSelect.className = "caption-position";
+  ["top", "middle", "bottom"].forEach((pos) => {
+    const opt = document.createElement("option");
+    opt.value = pos;
+    opt.textContent = pos.charAt(0).toUpperCase() + pos.slice(1);
+    opt.selected = state.style.position === pos;
+    posSelect.appendChild(opt);
+  });
+  posSelect.addEventListener("change", () => {
+    state.style.position = posSelect.value;
+    updatePreview();
+  });
+  posItem.append(posLabel, posSelect);
+
+  styleControls.append(sizeItem, colorItem, posItem);
+  styleRow.append(styleLabel, styleControls);
+  section.appendChild(styleRow);
+
+  // Preview (initial render)
+  updatePreview();
+  section.appendChild(previewBox);
+
+  // ── Generate button ──
+  const genBtn = document.createElement("button");
+  genBtn.type = "button";
+  genBtn.className = "caption-generate-btn";
+  genBtn.textContent = "✨ Generate Captions";
+
+  const statusEl = document.createElement("p");
+  statusEl.className = "caption-status";
+  statusEl.hidden = true;
+
+  genBtn.addEventListener("click", () => {
+    statusEl.textContent =
+      "Caption transcription will be added in the next update. " +
+      "Your language and style preferences are saved for when it's ready.";
+    statusEl.hidden = false;
+  });
+
+  section.appendChild(genBtn);
+  section.appendChild(statusEl);
+
+  return section;
+}
+
 function showClip(blob, index, metadata) {
   const url = URL.createObjectURL(blob);
   clipUrls.push(url);
@@ -115,12 +311,15 @@ function showClip(blob, index, metadata) {
   video.playsInline = true;
   video.preload = "metadata";
 
+  const captionState = getOrCreateCaptionState(index);
+  const captionSection = buildCaptionSection(captionState);
+
   const download = document.createElement("a");
   download.href = url;
   download.download = `ViralCut-Clip-${index}.mp4`;
   download.textContent = "⬇ Download MP4";
 
-  const children = [header, video];
+  const children = [header, video, captionSection];
 
   if (metadata) {
     children.push(buildMetadataBlock(metadata));
@@ -146,8 +345,6 @@ videoInput.addEventListener("change", (event) => {
     setStatus("No video selected. Please try again.");
     return;
   }
-
-  if (!file) return;
 
   if (!file.type.startsWith("video/")) {
     setStatus("Please select a valid video file.");
